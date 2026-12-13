@@ -1,0 +1,3511 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Gopay - উপার্জন অ্যাপ</title>
+
+    <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <style>
+        /* ========== ROOT & RESET (Dark Mode Default) ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #0B0F1A;
+            --bg-secondary: #141B2B;
+            --bg-card: #1A2335;
+            --bg-card-hover: #222E44;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border-color: #2D3A52;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            --shadow-lg: 0 15px 50px rgba(0, 0, 0, 0.8);
+
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #818CF8;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px;
+            font-size: 15px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        #app {
+            max-width: 460px;
+            width: 100%;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            position: relative;
+            min-height: 700px;
+            padding-bottom: 80px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* ========== HEADER ========== */
+        .app-header {
+            background: var(--bg-card);
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .app-header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366F1, #A78BFA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .app-header h1 i {
+            margin-right: 8px;
+            -webkit-text-fill-color: initial;
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .header-actions button {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-actions button:hover {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        .header-actions .logout-btn {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+        .header-actions .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        /* ========== PAGE ========== */
+        .page {
+            display: none;
+            padding: 20px 16px;
+            animation: fadeSlideUp 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ========== CARDS ========== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 18px 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .card:hover {
+            border-color: var(--primary-light);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .card-value .currency {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-left: 2px;
+        }
+        .card-sub {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ========== STATS GRID ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 14px 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: var(--transition);
+        }
+        .stat-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+        .stat-card .stat-icon {
+            font-size: 22px;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .stat-card .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .stat-card.highlight {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            border-color: transparent;
+            color: #fff;
+        }
+        .stat-card.highlight .stat-icon,
+        .stat-card.highlight .stat-value {
+            color: #fff;
+        }
+        .stat-card.highlight .stat-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #DC2626;
+            transform: translateY(-2px);
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: #fff;
+        }
+        .btn-warning:hover {
+            background: #D97706;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 13px;
+            width: auto;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        /* ========== FORM ========== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+        .form-group .input-icon {
+            position: relative;
+        }
+        .form-group .input-icon i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .form-group .input-icon input {
+            padding-left: 42px;
+        }
+
+        /* ========== TOAST ========== */
+        #toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 420px;
+            width: calc(100% - 32px);
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-weight: 500;
+            font-size: 14px;
+            box-shadow: var(--shadow-lg);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            text-align: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+        }
+        #toast.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+        #toast.success {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        #toast.error {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+        #toast.warning {
+            background: var(--warning);
+            border-color: var(--warning);
+        }
+        #toast.info {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* ========== LIST ========== */
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .list-item:last-child {
+            border-bottom: none;
+        }
+        .list-item .left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .list-item .left .title {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+        .list-item .left .sub {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .list-item .right {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+        .badge-approved {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .badge-paid {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+        .badge-rejected {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+        .badge-active {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+        .badge-blocked {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        /* ========== TABLES ========== */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        table th {
+            background: var(--bg-secondary);
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border-color);
+        }
+        table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            color: var(--text-primary);
+        }
+        table tr:hover td {
+            background: var(--bg-card-hover);
+        }
+
+        /* ========== ADMIN SIDEBAR ========== */
+        .admin-sidebar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 4px 0;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+        .admin-sidebar button {
+            background: transparent;
+            border: 2px solid transparent;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            flex: 1 1 auto;
+            min-width: 70px;
+        }
+        .admin-sidebar button.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        .admin-sidebar button:hover {
+            background: var(--bg-card-hover);
+        }
+
+        /* ========== PROGRESS ========== */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #A78BFA);
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        /* ========== AD BUTTONS ========== */
+        .ad-btn {
+            color: #fff;
+            border: none;
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .ad-btn:hover {
+            transform: translateY(-2px);
+        }
+        .ad-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .ad-btn i {
+            font-size: 22px;
+        }
+        .ad-btn.direct1 {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            box-shadow: 0 4px 25px rgba(99, 102, 241, 0.4);
+        }
+        .ad-btn.direct1:hover {
+            box-shadow: 0 8px 35px rgba(99, 102, 241, 0.6);
+        }
+        .ad-btn.direct2 {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            box-shadow: 0 4px 25px rgba(245, 158, 11, 0.4);
+        }
+        .ad-btn.direct2:hover {
+            box-shadow: 0 8px 35px rgba(245, 158, 11, 0.6);
+        }
+        .ad-btn.direct3 {
+            background: linear-gradient(135deg, #10B981, #059669);
+            box-shadow: 0 4px 25px rgba(16, 185, 129, 0.4);
+        }
+        .ad-btn.direct3:hover {
+            box-shadow: 0 8px 35px rgba(16, 185, 129, 0.6);
+        }
+        .ad-btn.direct4 {
+            background: linear-gradient(135deg, #EC4899, #DB2777);
+            box-shadow: 0 4px 25px rgba(236, 72, 153, 0.4);
+        }
+        .ad-btn.direct4:hover {
+            box-shadow: 0 8px 35px rgba(236, 72, 153, 0.6);
+        }
+
+        /* ========== BONUS CARD ========== */
+        .bonus-card {
+            background: linear-gradient(135deg, #1A2335, #2D3A52);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--warning);
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .bonus-card .bonus-icon {
+            font-size: 28px;
+            color: var(--warning);
+        }
+        .bonus-card .bonus-text {
+            font-weight: 600;
+            color: var(--warning);
+        }
+        .bonus-card .bonus-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--warning);
+        }
+
+        /* ========== RECHARGE CARD ========== */
+        .recharge-card {
+            background: linear-gradient(135deg, #1A2335, #2D3A52);
+            border: 1px solid var(--success);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .recharge-card .recharge-icon {
+            font-size: 28px;
+            color: var(--success);
+        }
+        .recharge-card .recharge-text {
+            font-weight: 600;
+            color: var(--success);
+        }
+        .recharge-card .recharge-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        /* ========== BANNER ========== */
+        .banner-ad {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            margin: 12px 0;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .banner-ad iframe,
+        .banner-ad img {
+            max-width: 100%;
+            border: none;
+            border-radius: 6px;
+        }
+        .banner-ad .banner-placeholder {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .banner-ad .banner-key {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-top: 4px;
+        }
+
+        /* ========== TELEGRAM FOOTER ========== */
+        .telegram-footer {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .telegram-footer a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .telegram-footer a:hover {
+            color: var(--primary);
+        }
+
+        /* ========== LOGIN ========== */
+        .login-illustration {
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+        .login-illustration .icon-wrap {
+            display: inline-block;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            padding: 20px;
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(99, 102, 241, 0.3);
+            animation: pulseGlow 2.5s infinite;
+        }
+        .login-illustration i {
+            font-size: 52px;
+            color: #fff;
+        }
+        @keyframes pulseGlow {
+            0% {
+                box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 60px rgba(99, 102, 241, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+            }
+        }
+        .login-illustration h2 {
+            margin-top: 12px;
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366F1, #A78BFA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .login-illustration p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .admin-login-badge {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 20px;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: var(--transition);
+        }
+        .admin-login-badge:hover {
+            color: var(--primary);
+        }
+
+        /* ========== BOTTOM NAV ========== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 460px;
+            width: 100%;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.4);
+            z-index: 50;
+        }
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 4px 12px;
+            position: relative;
+        }
+        .bottom-nav .nav-item i {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        .bottom-nav .nav-item.active {
+            color: var(--primary);
+        }
+        .bottom-nav .nav-item .badge-dot {
+            position: absolute;
+            top: 0;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+        .bottom-nav .nav-item:hover {
+            color: var(--primary);
+        }
+        .nav-withdraw {
+            color: var(--success) !important;
+        }
+        .nav-withdraw.active {
+            color: var(--success) !important;
+        }
+
+        /* ========== MODAL ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            max-width: 400px;
+            width: 100%;
+            padding: 24px 20px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeSlideUp 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        .modal-box h3 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        .modal-box .close-modal {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        /* ========== TIC-TAC-TOE ========== */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        .game-cell {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .game-cell:hover {
+            border-color: var(--primary-light);
+        }
+        .game-cell.x {
+            color: var(--primary);
+        }
+        .game-cell.o {
+            color: var(--warning);
+        }
+        .game-status {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 12px 0;
+            color: var(--text-secondary);
+        }
+
+        /* ========== FRAUD ========== */
+        .fraud-alert {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            color: var(--danger);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .fraud-alert i {
+            font-size: 20px;
+        }
+
+        /* ========== DISCLAIMER ========== */
+        .disclaimer {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            color: var(--warning);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        /* ========== NOTICE ========== */
+        .notice-card {
+            background: linear-gradient(135deg, #1A2335, #2D3A52);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        .notice-card .notice-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .notice-card .notice-body {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+        }
+
+        /* ========== ADS FOLDER ========== */
+        .ad-folder-header {
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+        }
+        .ad-folder-header i {
+            transition: transform 0.3s ease;
+        }
+        .ad-folder-header .folder-icon {
+            color: var(--warning);
+        }
+
+        /* ========== PARTICLES ========== */
+        .particle {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.2;
+            pointer-events: none;
+            animation: floatParticle 8s infinite ease-in-out;
+        }
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.4;
+                transform: translateY(-80px) scale(1);
+            }
+            100% {
+                transform: translateY(-160px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 420px) {
+            .stats-grid {
+                gap: 8px;
+            }
+            .stat-card .stat-value {
+                font-size: 17px;
+            }
+            .card-value {
+                font-size: 22px;
+            }
+            .app-header h1 {
+                font-size: 18px;
+            }
+            .btn {
+                font-size: 14px;
+                padding: 10px 16px;
+            }
+        }
+        .hidden {
+            display: none !important;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-secondary);
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        /* ========== ADMIN PASSWORD CHANGE FEEDBACK ========== */
+        .settings-group {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-group:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .admin-pass-status {
+            font-size: 13px;
+            margin-top: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        .admin-pass-status.success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .admin-pass-status.error {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* ========== AD SECTION DIVIDER ========== */
+        .ad-section-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0 12px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .ad-section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        /* ========== SOCIAL / TRADER ADS ========== */
+        .ad-extra-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .ad-extra-card .ad-extra-label {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ad-extra-card .ad-extra-label i {
+            font-size: 20px;
+        }
+        .ad-extra-card .ad-extra-btn {
+            padding: 8px 18px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: #fff;
+        }
+        .ad-extra-card .ad-extra-btn.social-btn {
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+        }
+        .ad-extra-card .ad-extra-btn.trader-btn {
+            background: linear-gradient(135deg, #EC4899, #DB2777);
+        }
+        .ad-extra-card .ad-extra-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        .ad-extra-card .ad-extra-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .ad-extra-card .ad-extra-status {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+    
+        #page-admin-gate .card, #page-admin-login .card { animation: appReveal .45s ease both; }
+        #adminGateBtn { box-shadow: 0 8px 22px rgba(99,102,241,.22); }
+        #adminGatePassword:focus, #adminLoginUser:focus, #adminLoginPass:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.14); }
+        @media (prefers-reduced-motion: reduce) { #page-admin-gate *, #page-admin-login * { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body>
+
+    <!-- ========== PARTICLES ========== -->
+    <div id="particles"></div>
+
+    <!-- ========== APP ========== -->
+    <div id="app">
+
+        <!-- ===== HEADER ===== -->
+        <header class="app-header" id="appHeader">
+            <h1><i class="fas fa-coins"></i> Gopay</h1>
+            <div class="header-actions">
+                <button id="headerNotif"><i class="fas fa-bell"></i></button>
+                <button id="headerLogout" class="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </header>
+
+        <!-- ===== TOAST ===== -->
+        <div id="toast"></div>
+
+        <!-- ============================================================ -->
+        <!-- ===================== PAGE: AUTH ============================= -->
+        <!-- ============================================================ -->
+        <div id="page-auth" class="page active">
+            <div class="login-illustration">
+                <div class="icon-wrap"><i class="fas fa-coins"></i></div>
+                <h2>Gopay</h2>
+                <p>বিজ্ঞাপন দেখুন, পয়েন্ট অর্জন করুন, টাকা তুলুন!</p>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; gap:8px; margin-bottom:16px;">
+                    <button id="authTabLogin" class="btn btn-primary btn-sm" style="flex:1;">লগইন</button>
+                    <button id="authTabRegister" class="btn btn-outline btn-sm" style="flex:1;">রেজিস্টার</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> মোবাইল / ইমেইল</label>
+                        <input type="text" id="loginEmail" placeholder="মোবাইল নম্বর বা ইমেইল" />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> পাসওয়ার্ড</label>
+                        <input type="password" id="loginPassword" placeholder="পাসওয়ার্ড" />
+                    </div>
+                    <button id="loginBtn" class="btn btn-primary">লগইন <i class="fas fa-arrow-right"></i></button>
+                    <p style="margin-top:12px; font-size:13px; color:var(--text-secondary); text-align:center;">
+                        অ্যাকাউন্ট নেই? <a href="#" id="switchToRegister" style="color:var(--primary); font-weight:600;">রেজিস্টার করুন</a>
+                    </p>
+                </div>
+
+                <!-- Register Form -->
+                <div id="registerForm" style="display:none;">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> আপনার নাম</label>
+                        <input type="text" id="regName" placeholder="পূর্ণ নাম" />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> মোবাইল নম্বর</label>
+                        <input type="text" id="regPhone" placeholder="01XXXXXXXXX" />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> ইমেইল (ঐচ্ছিক)</label>
+                        <input type="email" id="regEmail" placeholder="example@email.com" />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> পাসওয়ার্ড</label>
+                        <input type="password" id="regPassword" placeholder="ন্যূনতম ৬ অক্ষর" />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-mobile-alt"></i> বিকাশ নম্বর</label>
+                        <input type="text" id="regBkash" placeholder="বিকাশ নম্বর" />
+                    </div>
+                    <button id="registerBtn" class="btn btn-success">রেজিস্টার <i class="fas fa-user-plus"></i></button>
+                    <p style="margin-top:12px; font-size:13px; color:var(--text-secondary); text-align:center;">
+                        ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="#" id="switchToLogin" style="color:var(--primary); font-weight:600;">লগইন করুন</a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="admin-login-badge" id="goToAdminLogin">
+                <i class="fas fa-user-shield"></i> এডমিন লগইন
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===================== PAGE: DASHBOARD ======================== -->
+        <!-- ============================================================ -->
+        <div id="page-dashboard" class="page">
+            <div id="noticeContainer" class="notice-card" style="display:none;">
+                <div class="notice-title"><i class="fas fa-bullhorn"></i> নোটিশ বোর্ড</div>
+                <div class="notice-body" id="noticeBody">নোটিশ লোড হচ্ছে...</div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div>
+                    <p style="font-size:14px; color:var(--text-secondary);">স্বাগতম,</p>
+                    <h3 id="dashUserName" style="font-weight:700; color:var(--text-primary);">ইউজার</h3>
+                </div>
+                <div><span class="badge badge-active" id="dashStatusBadge">Active</span></div>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom:16px;">
+                <div class="stat-card highlight">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-value" id="dashPoints">0</div>
+                    <div class="stat-label">পয়েন্ট</div>
+                </div>
+                <div class="stat-card" style="border-color:var(--success);">
+                    <div class="stat-icon" style="color:var(--success);"><i class="fas fa-taka-sign"></i></div>
+                    <div class="stat-value" id="dashBalance">0.00</div>
+                    <div class="stat-label">ব্যালেন্স (BDT)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-eye"></i></div>
+                    <div class="stat-value" id="dashTodayAds">0</div>
+                    <div class="stat-label">আজকের Ads</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-arrow-up"></i></div>
+                    <div class="stat-value" id="dashTodayPoints">0</div>
+                    <div class="stat-label">আজ পয়েন্ট</div>
+                </div>
+            </div>
+
+            <!-- ===== BANNER AD - TOP ===== -->
+            <div class="banner-ad" id="bannerAdTop">
+                <div id="bannerAdTopContent">
+                    <div class="banner-placeholder">📢 বিজ্ঞাপন লোড হচ্ছে...</div>
+                </div>
+            </div>
+
+            <!-- ===== ADS FOLDER ===== -->
+            <div class="card ad-folder">
+                <div class="ad-folder-header" onclick="toggleAdFolder()">
+                    <span style="font-weight:700; font-size:18px; color:var(--text-primary);">
+                        <i class="fas fa-folder-open folder-icon"></i> অ্যাডস ফোল্ডার
+                    </span>
+                    <span id="adFolderToggle"><i class="fas fa-chevron-down"></i></span>
+                </div>
+                <div id="adFolderContent" style="margin-top:12px;">
+                    <div style="margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-weight:600; color:var(--text-primary);">আজকের লিমিট</span>
+                            <span id="dashLimitText" style="color:var(--text-secondary);">0 / 20</span>
+                        </div>
+                        <div class="progress-bar"><div class="fill" id="dashLimitFill" style="width:0%;"></div></div>
+                    </div>
+
+                    <!-- Direct Link 1 -->
+                    <button id="watchAdDirect1" class="ad-btn direct1">
+                        <i class="fas fa-link"></i> ডাইরেক্ট লিংক-১ (<span id="directLimitDisplay1">৫</span> ক্লিক/দিন)
+                    </button>
+
+                    <!-- Direct Link 2 -->
+                    <button id="watchAdDirect2" class="ad-btn direct2" style="margin-top:10px;">
+                        <i class="fas fa-link"></i> ডাইরেক্ট লিংক-২ (<span id="directLimitDisplay2">৫</span> ক্লিক/দিন)
+                    </button>
+
+                    <!-- Direct Link 3 -->
+                    <button id="watchAdDirect3" class="ad-btn direct3" style="margin-top:10px;">
+                        <i class="fas fa-link"></i> ডাইরেক্ট লিংক-৩ (<span id="directLimitDisplay3">৫</span> ক্লিক/দিন)
+                    </button>
+
+                    <!-- Direct Link 4 -->
+                    <button id="watchAdDirect4" class="ad-btn direct4" style="margin-top:10px;">
+                        <i class="fas fa-link"></i> ডাইরেক্ট লিংক-৪ (<span id="directLimitDisplay4">৫</span> ক্লিক/দিন)
+                    </button>
+
+                    <p style="text-align:center; font-size:13px; color:var(--text-muted); margin-top:8px;">
+                        <i class="fas fa-info-circle"></i> ক্লিক করুন, লিংক ওপেন করুন এবং ৫ সেকেন্ড অপেক্ষা করুন → ২ পয়েন্ট
+                    </p>
+                </div>
+            </div>
+
+            <!-- ===== SOCIAL ADS ===== -->
+            <div id="socialAdsContainer" style="display:none;">
+                <div class="ad-section-divider"><i class="fas fa-share-alt"></i> সোশ্যাল অ্যাডস</div>
+                <div class="ad-extra-card">
+                    <div class="ad-extra-label"><i class="fas fa-users" style="color:#3B82F6;"></i> সোশ্যাল অ্যাড</div>
+                    <button id="watchSocialAd" class="ad-extra-btn social-btn">ভিজিট করুন</button>
+                    <span class="ad-extra-status" id="socialAdStatus">প্রস্তুত</span>
+                </div>
+            </div>
+
+            <!-- ===== TRADER ADS ===== -->
+            <div id="traderAdsContainer" style="display:none;">
+                <div class="ad-section-divider"><i class="fas fa-chart-line"></i> ট্রেডার অ্যাডস</div>
+                <div class="ad-extra-card">
+                    <div class="ad-extra-label"><i class="fas fa-coins" style="color:#EC4899;"></i> ট্রেডার অ্যাড</div>
+                    <button id="watchTraderAd" class="ad-extra-btn trader-btn">ভিজিট করুন</button>
+                    <span class="ad-extra-status" id="traderAdStatus">প্রস্তুত</span>
+                </div>
+            </div>
+
+            <!-- ===== BANNER AD - BOTTOM ===== -->
+            <div class="banner-ad" id="bannerAdBottom">
+                <div id="bannerAdBottomContent">
+                    <div class="banner-placeholder">📢 বিজ্ঞাপন লোড হচ্ছে...</div>
+                </div>
+            </div>
+
+            <div class="bonus-card">
+                <div class="bonus-icon"><i class="fas fa-gift"></i></div>
+                <div class="bonus-text">দৈনিক লগইন বোনাস</div>
+                <div class="bonus-amount">+৫ পয়েন্ট</div>
+                <button id="claimBonusBtn" class="btn btn-sm btn-warning" style="width:auto; padding:6px 16px;">ক্লেইম</button>
+            </div>
+
+            <div class="btn-group" style="margin-top:8px;">
+                <button id="dashWithdrawBtn" class="btn btn-success"><i class="fas fa-money-bill-wave"></i> উত্তোলন</button>
+                <button id="dashRechargeBtn" class="btn btn-warning"><i class="fas fa-sync-alt"></i> রিচার্জ</button>
+                <button id="dashGameBtn" class="btn btn-outline"><i class="fas fa-gamepad"></i> গেম</button>
+                <button id="dashHistoryBtn" class="btn btn-outline"><i class="fas fa-clock-rotate-left"></i> ইতিহাস</button>
+            </div>
+
+            <div class="telegram-footer">
+                <span><i class="fab fa-telegram-plane" style="color:var(--primary-light);"></i> আমাদের গ্রুপ</span>
+                <a href="#" id="telegramLink" target="_blank">https://t.me/gopay_group</a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===================== PAGE: WALLET =========================== -->
+        <!-- ============================================================ -->
+        <div id="page-wallet" class="page">
+            <h3 style="font-weight:700; margin-bottom:4px; color:var(--text-primary);"><i class="fas fa-wallet" style="color:var(--primary);"></i> ওয়ালেট</h3>
+            <p style="color:var(--text-secondary); font-size:14px; margin-bottom:16px;">আপনার পয়েন্ট ও ব্যালেন্সের ইতিহাস</p>
+
+            <div class="stats-grid" style="margin-bottom:16px;">
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-star"></i></div><div class="stat-value" id="walletPoints">0</div><div class="stat-label">মোট পয়েন্ট</div></div>
+                <div class="stat-card" style="border-color:var(--success);"><div class="stat-icon" style="color:var(--success);"><i class="fas fa-taka-sign"></i></div><div class="stat-value" id="walletBalance">0.00</div><div class="stat-label">উপলব্ধ ব্যালেন্স</div></div>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+                <button class="btn btn-sm btn-primary hist-tab active" data-tab="earn" style="flex:1;">উপার্জন</button>
+                <button class="btn btn-sm btn-outline hist-tab" data-tab="withdraw" style="flex:1;">উত্তোলন</button>
+                <button class="btn btn-sm btn-outline hist-tab" data-tab="recharge" style="flex:1;">রিচার্জ</button>
+            </div>
+
+            <div id="earnHistory"><div class="card" style="max-height:280px; overflow-y:auto;"><div id="earnList"><div class="empty-state"><i class="fas fa-receipt"></i><p>কোনো উপার্জনের ইতিহাস নেই</p></div></div></div></div>
+            <div id="withdrawHistory" style="display:none;"><div class="card" style="max-height:280px; overflow-y:auto;"><div id="withdrawList"><div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>কোনো উত্তোলনের ইতিহাস নেই</p></div></div></div></div>
+            <div id="rechargeHistory" style="display:none;"><div class="card" style="max-height:280px; overflow-y:auto;"><div id="rechargeList"><div class="empty-state"><i class="fas fa-sync-alt"></i><p>কোনো রিচার্জের ইতিহাস নেই</p></div></div></div></div>
+
+            <div class="telegram-footer">
+                <span><i class="fab fa-telegram-plane" style="color:var(--primary-light);"></i> আমাদের গ্রুপ</span>
+                <a href="#" id="telegramLinkWallet" target="_blank">https://t.me/gopay_group</a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===================== PAGE: WITHDRAW ========================= -->
+        <!-- ============================================================ -->
+        <div id="page-withdraw" class="page">
+            <h3 style="font-weight:700; margin-bottom:4px; color:var(--text-primary);"><i class="fas fa-money-bill-wave" style="color:var(--success);"></i> টাকা উত্তোলন</h3>
+            <p style="color:var(--text-secondary); font-size:14px; margin-bottom:16px;">সর্বনিম্ন উত্তোলন: ৫০ টাকা</p>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:600; color:var(--text-primary);">আপনার ব্যালেন্স</span>
+                    <span style="font-size:24px; font-weight:700; color:var(--success);" id="withdrawBalance">0.00</span>
+                </div>
+                <div style="margin-top:4px; font-size:13px; color:var(--text-secondary);">
+                    পয়েন্ট: <span id="withdrawPoints">0</span> | ১০০ পয়েন্ট = ১ টাকা
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label>বিকাশ নম্বর</label>
+                    <input type="text" id="withdrawBkash" placeholder="বিকাশ নম্বর" />
+                </div>
+                <div class="form-group">
+                    <label>উত্তোলনের পরিমাণ (টাকা)</label>
+                    <input type="number" id="withdrawAmount" placeholder="৫০ বা তার বেশি" min="50" />
+                </div>
+                <button id="withdrawSubmitBtn" class="btn btn-success">উত্তোলন আবেদন <i class="fas fa-paper-plane"></i></button>
+                <p id="withdrawMsg" style="margin-top:8px; font-size:13px; text-align:center; color:var(--text-secondary);"></p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">উত্তোলনের শর্ত</div>
+                <ul style="font-size:14px; color:var(--text-secondary); padding-left:18px; line-height:1.8;">
+                    <li>সর্বনিম্ন উত্তোলন: ৫০ টাকা</li>
+                    <li>১০০ পয়েন্ট = ১ টাকা</li>
+                    <li>অনুমোদনের পর ২৪-৪৮ ঘন্টার মধ্যে টাকা পাঠানো হবে</li>
+                    <li>সঠিক বিকাশ নম্বর দিন</li>
+                </ul>
+            </div>
+
+            <div class="telegram-footer">
+                <span><i class="fab fa-telegram-plane" style="color:var(--primary-light);"></i> আমাদের গ্রুপ</span>
+                <a href="#" id="telegramLinkWithdraw" target="_blank">https://t.me/gopay_group</a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===================== PAGE: RECHARGE ========================= -->
+        <!-- ============================================================ -->
+        <div id="page-recharge" class="page">
+            <h3 style="font-weight:700; margin-bottom:4px; color:var(--text-primary);"><i class="fas fa-sync-alt" style="color:var(--warning);"></i> পয়েন্ট রিচার্জ</h3>
+            <p style="color:var(--text-secondary); font-size:14px; margin-bottom:16px;">আপনার পয়েন্ট ব্যবহার করে মোবাইল রিচার্জ নিন</p>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:600; color:var(--text-primary);">আপনার পয়েন্ট</span>
+                    <span style="font-size:24px; font-weight:700; color:var(--warning);" id="rechargePoints">0</span>
+                </div>
+                <div style="margin-top:4px; font-size:13px; color:var(--text-secondary);">
+                    রিচার্জের জন্য প্রয়োজন: ২০০০ পয়েন্ট (২০ টাকা)
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> রিচার্জ নম্বর</label>
+                    <input type="text" id="rechargeNumber" placeholder="01XXXXXXXXX" />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-coins"></i> প্রয়োজনীয় পয়েন্ট</label>
+                    <input type="number" id="rechargePointsNeeded" value="2000" disabled />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-sim-card"></i> অপারেটর</label>
+                    <select id="rechargeOperator">
+                        <option value="GP">গ্রামীণফোন (GP)</option>
+                        <option value="Robi">রবি</option>
+                        <option value="Banglalink">বাংলালিংক</option>
+                        <option value="Teletalk">টেলিটক</option>
+                        <option value="Airtel">এয়ারটেল</option>
+                    </select>
+                </div>
+                <div class="disclaimer">
+                    <i class="fas fa-info-circle"></i> শুধু টেলিটক ইউজারদের ১০ টাকার রিচার্জ দেওয়া হয়
+                </div>
+                <button id="rechargeSubmitBtn" class="btn btn-warning" style="margin-top:12px;">রিচার্জ আবেদন <i class="fas fa-paper-plane"></i></button>
+            </div>
+
+            <div class="telegram-footer">
+                <span><i class="fab fa-telegram-plane" style="color:var(--primary-light);"></i> আমাদের গ্রুপ</span>
+                <a href="#" id="telegramLinkRecharge" target="_blank">https://t.me/gopay_group</a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===================== PAGE: GAME ============================= -->
+        <!-- ============================================================ -->
+        <div id="page-game" class="page">
+            <h3 style="font-weight:700; margin-bottom:4px; color:var(--text-primary);"><i class="fas fa-gamepad" style="color:var(--primary);"></i> টিক-ট্যাক-টো</h3>
+            <p style="color:var(--text-secondary); font-size:14px; margin-bottom:12px;">খেলুন এবং জিতে নিন ৫ পয়েন্ট!</p>
+
+            <div class="game-status" id="gameStatus">আপনার পালা (X)</div>
+            <div class="game-board" id="gameBoard">
+                <div class="game-cell" data-index="0"></div>
+                <div class="game-cell" data-index="1"></div>
+                <div class="game-cell" data-index="2"></div>
+                <div class="game-cell" data-index="3"></div>
+                <div class="game-cell" data-index="4"></div>
+                <div class="game-cell" data-index="5"></div>
+                <div class="game-cell" data-index="6"></div>
+                <div class="game-cell" data-index="7"></div>
+                <div class="game-cell" data-index="8"></div>
+            </div>
+            <button id="resetGameBtn" class="btn btn-outline" style="margin-top:16px;">নতুন খেলা</button>
+            <div style="margin-top:12px; text-align:center; color:var(--text-secondary); font-size:14px;">
+                জিতলে ৫ পয়েন্ট, ড্র হলে ২ পয়েন্ট
+            </div>
+
+            <div class="telegram-footer" style="margin-top:20px;">
+                <span><i class="fab fa-telegram-plane" style="color:var(--primary-light);"></i> আমাদের গ্রুপ</span>
+                <a href="#" id="telegramLinkGame" target="_blank">https://t.me/gopay_group</a>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===================== PAGE: ADMIN LOGIN ====================== -->
+        <!-- ============================================================ -->
+
+        <div id="page-admin-gate" class="page">
+            <div class="login-illustration">
+                <div class="icon-wrap" style="background:linear-gradient(135deg,#7C3AED,#4F46E5);"><i class="fas fa-lock"></i></div>
+                <h2 style="color:var(--text-primary);">সুরক্ষিত এডমিন প্রবেশ</h2>
+                <p style="color:var(--text-secondary);">এডমিন লগইন পেজ খুলতে মাস্টার পাসওয়ার্ড দিন</p>
+            </div>
+            <div class="card">
+                <div class="form-group">
+                    <label>মাস্টার পাসওয়ার্ড</label>
+                    <input type="password" id="adminGatePassword" placeholder="মাস্টার পাসওয়ার্ড লিখুন" autocomplete="off" />
+                </div>
+                <button id="adminGateBtn" class="btn btn-primary">যাচাই করুন <i class="fas fa-arrow-right"></i></button>
+                <p id="adminGateError" style="color:var(--danger);text-align:center;margin-top:10px;"></p>
+                <p style="margin-top:12px;text-align:center;"><a href="#" id="backToUserFromGate" style="color:var(--primary);">← ইউজার প্যানেলে ফিরুন</a></p>
+            </div>
+        </div>
+
+        <div id="page-admin-login" class="page">
+            <div class="login-illustration">
+                <div class="icon-wrap" style="background:linear-gradient(135deg, #EF4444, #DC2626);"><i class="fas fa-user-shield"></i></div>
+                <h2 style="background:linear-gradient(135deg, #EF4444, #F87171); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">এডমিন প্যানেল</h2>
+                <p style="color:var(--text-secondary);">অ্যাডমিন লগইন করুন</p>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label>ইউজারনেম</label>
+                    <input type="text" id="adminLoginUser" placeholder="নিজের ইউজারনেম লিখুন" value="" autocomplete="off" />
+                </div>
+                <div class="form-group">
+                    <label>পাসওয়ার্ড</label>
+                    <input type="password" id="adminLoginPass" placeholder="নিজের পাসওয়ার্ড লিখুন" value="" autocomplete="new-password" />
+                </div>
+                <button id="adminLoginBtn" class="btn btn-danger">এডমিন লগইন <i class="fas fa-arrow-right"></i></button>
+                <p style="margin-top:12px; font-size:13px; color:var(--text-secondary); text-align:center;">
+                    <a href="#" id="backToUserFromAdmin" style="color:var(--primary);">← ইউজার প্যানেলে ফিরুন</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===================== PAGE: ADMIN DASHBOARD ================== -->
+        <!-- ============================================================ -->
+        <div id="page-admin-dashboard" class="page">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-weight:700; color:var(--text-primary);"><i class="fas fa-gauge-high" style="color:var(--danger);"></i> এডমিন ড্যাশবোর্ড</h3>
+                <button id="adminLogoutBtn" class="btn btn-sm btn-danger" style="width:auto; padding:6px 14px;"><i class="fas fa-sign-out-alt"></i> লগআউট</button>
+            </div>
+
+            <div class="admin-sidebar">
+                <button class="active" data-admin-tab="dashboard"><i class="fas fa-chart-pie"></i> ড্যাশ</button>
+                <button data-admin-tab="users"><i class="fas fa-users"></i> ইউজার</button>
+                <button data-admin-tab="rewards"><i class="fas fa-sliders-h"></i> রিওয়ার্ড</button>
+                <button data-admin-tab="ads"><i class="fas fa-ad"></i> এড ম্যানেজ</button>
+                <button data-admin-tab="withdrawals"><i class="fas fa-hand-holding-usd"></i> উত্তোলন</button>
+                <button data-admin-tab="recharges"><i class="fas fa-sync-alt"></i> রিচার্জ</button>
+                <button data-admin-tab="notice"><i class="fas fa-bullhorn"></i> নোটিশ</button>
+                <button data-admin-tab="settings"><i class="fas fa-cog"></i> সেটিংস</button>
+            </div>
+
+            <div id="adminTab-dashboard" class="admin-tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-value" id="adminTotalUsers">0</div><div class="stat-label">মোট ইউজার</div></div>
+                    <div class="stat-card" style="border-color:var(--success);"><div class="stat-icon" style="color:var(--success);"><i class="fas fa-user-check"></i></div><div class="stat-value" id="adminActiveUsers">0</div><div class="stat-label">অ্যাকটিভ ইউজার</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-eye"></i></div><div class="stat-value" id="adminTotalAds">0</div><div class="stat-label">মোট Ads দেখা</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-coins"></i></div><div class="stat-value" id="adminTotalRewards">0</div><div class="stat-label">মোট রিওয়ার্ড</div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-taka-sign"></i></div><div class="stat-value" id="adminRevenue">0</div><div class="stat-label">আনুমানিক আয়</div></div>
+                    <div class="stat-card" style="border-color:var(--warning);"><div class="stat-icon" style="color:var(--warning);"><i class="fas fa-clock"></i></div><div class="stat-value" id="adminPendingWd">0</div><div class="stat-label">Pending উত্তোলন</div></div>
+                    <div class="stat-card" style="border-color:var(--warning);"><div class="stat-icon" style="color:var(--warning);"><i class="fas fa-sync-alt"></i></div><div class="stat-value" id="adminPendingRecharge">0</div><div class="stat-label">Pending রিচার্জ</div></div>
+                </div>
+                <div id="fraudAlertContainer" class="fraud-alert" style="display:none;"><i class="fas fa-shield-halved"></i><span id="fraudAlertText">সন্দেহজনক অ্যাক্টিভিটি সনাক্ত করা হয়েছে!</span></div>
+            </div>
+
+            <div id="adminTab-users" class="admin-tab-content" style="display:none;">
+                <div style="display:flex; gap:8px; margin-bottom:12px;">
+                    <input type="text" id="adminUserSearch" placeholder="ইউজার খুঁজুন..." style="flex:1; padding:10px 14px; border:2px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);" />
+                    <button id="adminSearchBtn" class="btn btn-sm btn-primary" style="width:auto;">খুঁজুন</button>
+                </div>
+                <div class="table-wrap">
+                    <table><thead><tr><th>ID</th><th>নাম</th><th>মোবাইল</th><th>পয়েন্ট</th><th>ব্যালেন্স</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody id="adminUserTableBody"></tbody></table>
+                </div>
+            </div>
+
+            <div id="adminTab-rewards" class="admin-tab-content" style="display:none;">
+                <div class="card">
+                    <h4 style="margin-bottom:12px; color:var(--text-primary);">রিওয়ার্ড কন্ট্রোল</h4>
+                    <div class="form-group"><label>১টি বিজ্ঞাপন = কত পয়েন্ট?</label><input type="number" id="adminPointsPerAd" value="25" min="1" /></div>
+                    <div class="form-group"><label>কত পয়েন্ট = ১ টাকা?</label><input type="number" id="adminPointsPerTaka" value="100" min="1" /></div>
+                    <div class="form-group"><label>দৈনিক Ads লিমিট</label><input type="number" id="adminDailyLimit" value="20" min="1" /></div>
+                    <div class="form-group"><label>সর্বনিম্ন উত্তোলন (টাকা)</label><input type="number" id="adminMinWithdraw" value="50" min="1" /></div>
+                    <div class="form-group"><label>রিচার্জ থ্রেশহোল্ড (টাকা)</label><input type="number" id="adminRechargeThreshold" value="20" min="1" /></div>
+                    <div class="form-group"><label>টেলিগ্রাম গ্রুপ লিংক</label><input type="text" id="adminTelegramLink" placeholder="https://t.me/your_group" value="https://t.me/gopay_group" /></div>
+                    <button id="adminSaveRewardSettings" class="btn btn-primary">সেটিংস সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- ===== ADMIN: AD MANAGEMENT (UPDATED with 4 direct links) ===== -->
+            <div id="adminTab-ads" class="admin-tab-content" style="display:none;">
+                <div class="card">
+                    <h4 style="margin-bottom:12px; color:var(--text-primary);"><i class="fas fa-ad"></i> এড ম্যানেজমেন্ট</h4>
+                    <p style="color:var(--text-secondary); font-size:14px; margin-bottom:16px;">সকল ডাইরেক্ট লিংক ও ব্যানার এড সেটিংস</p>
+
+                    <!-- Direct Link 1 -->
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);"><i class="fas fa-link"></i> ডাইরেক্ট লিংক-১</label>
+                        <div class="form-group" style="margin-top:6px;">
+                            <input type="text" id="adminDirectLink1" placeholder="URL" value="https://www.effectivecpmnetwork.com/am7ey3fag?key=1ff74c0e16279595caef86d0a7be2b9c" />
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:12px;">দৈনিক ক্লিক লিমিট</label>
+                            <input type="number" id="adminDirectLimit1" value="5" min="1" max="50" />
+                        </div>
+                    </div>
+
+                    <!-- Direct Link 2 -->
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);"><i class="fas fa-link"></i> ডাইরেক্ট লিংক-২</label>
+                        <div class="form-group" style="margin-top:6px;">
+                            <input type="text" id="adminDirectLink2" placeholder="URL" value="https://www.effectivecpmnetwork.com/am7ey3fag?key=ea4b47a66328a591301db029b5defa75" />
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:12px;">দৈনিক ক্লিক লিমিট</label>
+                            <input type="number" id="adminDirectLimit2" value="5" min="1" max="50" />
+                        </div>
+                    </div>
+
+                    <!-- Direct Link 3 -->
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);"><i class="fas fa-link"></i> ডাইরেক্ট লিংক-৩</label>
+                        <div class="form-group" style="margin-top:6px;">
+                            <input type="text" id="adminDirectLink3" placeholder="URL" value="https://www.effectivecpmnetwork.com/am7ey3fag?key=3rd_key_here" />
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:12px;">দৈনিক ক্লিক লিমিট</label>
+                            <input type="number" id="adminDirectLimit3" value="5" min="1" max="50" />
+                        </div>
+                    </div>
+
+                    <!-- Direct Link 4 -->
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);"><i class="fas fa-link"></i> ডাইরেক্ট লিংক-৪</label>
+                        <div class="form-group" style="margin-top:6px;">
+                            <input type="text" id="adminDirectLink4" placeholder="URL" value="https://www.effectivecpmnetwork.com/am7ey3fag?key=4th_key_here" />
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:12px;">দৈনিক ক্লিক লিমিট</label>
+                            <input type="number" id="adminDirectLimit4" value="5" min="1" max="50" />
+                        </div>
+                    </div>
+
+                    <!-- Banner Ad -->
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);"><i class="fas fa-banner"></i> ব্যানার এড (Adsterra)</label>
+                        <div style="display:flex; gap:8px; margin-top:6px;">
+                            <select id="adminBannerType" style="flex:1; padding:10px 14px; border:2px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);">
+                                <option value="adsterra_script">Adsterra Script (300×250)</option>
+                                <option value="adsterra">Adsterra (Key)</option>
+                                <option value="custom">কাস্টম HTML</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-top:6px;">
+                            <label style="font-size:12px;">Adsterra কী / ব্যানার আইডি</label>
+                            <input type="text" id="adminBannerKey" placeholder="ea4b47a66328a591301db029b5defa75" value="ea4b47a66328a591301db029b5defa75" />
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:12px;">কাস্টম HTML (ঐচ্ছিক)</label>
+                            <textarea id="adminBannerHtml" placeholder="<a href='...'><img src='...' /></a>" style="min-height:60px;"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Social Ads -->
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);"><i class="fas fa-users"></i> সোশ্যাল অ্যাডস</label>
+                        <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
+                            <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:var(--text-secondary);">
+                                <input type="checkbox" id="adminSocialAdsEnabled" /> সক্রিয় করুন
+                            </label>
+                        </div>
+                        <div class="form-group" style="margin-top:6px;">
+                            <label style="font-size:12px;">লিংক (URL)</label>
+                            <input type="text" id="adminSocialLink" placeholder="https://..." value="https://www.facebook.com/gopay" />
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:12px;">লেবেল (ইউজারকে কী দেখাবে)</label>
+                            <input type="text" id="adminSocialLabel" placeholder="সোশ্যাল অ্যাড" value="সোশ্যাল অ্যাড" />
+                        </div>
+                    </div>
+
+                    <!-- Trader Ads -->
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);"><i class="fas fa-chart-line"></i> ট্রেডার অ্যাডস</label>
+                        <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
+                            <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:var(--text-secondary);">
+                                <input type="checkbox" id="adminTraderAdsEnabled" /> সক্রিয় করুন
+                            </label>
+                        </div>
+                        <div class="form-group" style="margin-top:6px;">
+                            <label style="font-size:12px;">লিংক (URL)</label>
+                            <input type="text" id="adminTraderLink" placeholder="https://..." value="https://www.binance.com" />
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:12px;">লেবেল (ইউজারকে কী দেখাবে)</label>
+                            <input type="text" id="adminTraderLabel" placeholder="ট্রেডার অ্যাড" value="ট্রেডার অ্যাড" />
+                        </div>
+                    </div>
+
+                    <button id="adminSaveAdSettings" class="btn btn-primary">এড সেটিংস সেভ করুন</button>
+                </div>
+            </div>
+
+            <div id="adminTab-withdrawals" class="admin-tab-content" style="display:none;">
+                <h4 style="margin-bottom:12px; color:var(--text-primary);">উত্তোলন আবেদনসমূহ</h4>
+                <div class="table-wrap">
+                    <table><thead><tr><th>ইউজার</th><th>বিকাশ</th><th>পরিমাণ</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody id="adminWithdrawTableBody"></tbody></table>
+                </div>
+            </div>
+
+            <div id="adminTab-recharges" class="admin-tab-content" style="display:none;">
+                <h4 style="margin-bottom:12px; color:var(--text-primary);">রিচার্জ আবেদনসমূহ</h4>
+                <div class="table-wrap">
+                    <table><thead><tr><th>ইউজার</th><th>নম্বর</th><th>অপারেটর</th><th>পয়েন্ট</th><th>টাকা</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody id="adminRechargeTableBody"></tbody></table>
+                </div>
+            </div>
+
+            <div id="adminTab-notice" class="admin-tab-content" style="display:none;">
+                <div class="card">
+                    <h4 style="margin-bottom:12px; color:var(--text-primary);"><i class="fas fa-bullhorn"></i> নোটিশ বোর্ড</h4>
+                    <div class="form-group">
+                        <label>সকল ইউজারের জন্য নোটিশ লিখুন</label>
+                        <textarea id="adminNoticeInput" placeholder="নোটিশ লিখুন..."></textarea>
+                    </div>
+                    <button id="adminSaveNoticeBtn" class="btn btn-primary">নোটিশ সেভ করুন</button>
+                    <div style="margin-top:12px; padding:12px; background:var(--bg-secondary); border-radius:var(--radius-sm); border:1px solid var(--border-color);">
+                        <p style="color:var(--text-secondary); font-size:13px;">বর্তমান নোটিশ:</p>
+                        <div id="adminNoticePreview" style="color:var(--text-primary); white-space:pre-wrap;">নোটিশ নেই</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminTab-settings" class="admin-tab-content" style="display:none;">
+                <div class="card">
+                    <h4 style="margin-bottom:12px; color:var(--text-primary);">অ্যাডমিন অ্যাকাউন্ট সেটিংস</h4>
+
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);">ইউজারনেম পরিবর্তন</label>
+                        <div style="display:flex; gap:8px; margin-top:4px;">
+                            <input type="text" id="adminNewUsername" placeholder="নতুন ইউজারনেম" style="flex:1; padding:10px 14px; border:2px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);" />
+                            <button id="adminUpdateUsername" class="btn btn-sm btn-primary" style="width:auto;">আপডেট</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <label style="font-weight:600; color:var(--text-secondary);">পাসওয়ার্ড পরিবর্তন</label>
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+                            <input type="password" id="adminOldPass" placeholder="পুরাতন পাসওয়ার্ড" style="padding:10px 14px; border:2px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);" />
+                            <input type="password" id="adminNewPass" placeholder="নতুন পাসওয়ার্ড (ন্যূনতম ৬ অক্ষর)" style="padding:10px 14px; border:2px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);" />
+                            <input type="password" id="adminNewPassConfirm" placeholder="নতুন পাসওয়ার্ড আবার লিখুন" style="padding:10px 14px; border:2px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);" />
+                            <button id="adminUpdatePassword" class="btn btn-sm btn-warning" style="width:auto;">পাসওয়ার্ড আপডেট</button>
+                            <div id="adminPassStatus" class="admin-pass-status"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <button id="adminLogoutAllDevices" class="btn btn-sm btn-danger" style="width:auto;"><i class="fas fa-sign-out-alt"></i> সব ডিভাইস থেকে লগআউট</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===== BOTTOM NAV ===== -->
+        <!-- ============================================================ -->
+        <div class="bottom-nav" id="bottomNav">
+            <button class="nav-item active" data-nav="dashboard"><i class="fas fa-home"></i> হোম</button>
+            <button class="nav-item" data-nav="wallet"><i class="fas fa-wallet"></i> ওয়ালেট</button>
+            <button class="nav-item nav-withdraw" data-nav="withdraw"><i class="fas fa-money-bill-wave"></i> উত্তোলন</button>
+            <button class="nav-item" data-nav="recharge"><i class="fas fa-sync-alt"></i> রিচার্জ</button>
+            <button class="nav-item" data-nav="game"><i class="fas fa-gamepad"></i> গেম</button>
+            <button class="nav-item" id="navAdminBtn" style="display:none;"><i class="fas fa-user-shield"></i> এডমিন</button>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ===== MODALS ===== -->
+        <!-- ============================================================ -->
+        <div class="modal-overlay" id="withdrawModal">
+            <div class="modal-box">
+                <button class="close-modal" id="closeWithdrawModal">&times;</button>
+                <h3><i class="fas fa-check-circle" style="color:var(--success);"></i> নিশ্চিত করুন</h3>
+                <p id="withdrawModalText" style="margin:12px 0; font-size:15px; color:var(--text-secondary);"></p>
+                <div class="btn-group">
+                    <button class="btn btn-outline" id="cancelWithdrawModal">বাতিল</button>
+                    <button class="btn btn-success" id="confirmWithdrawModal">নিশ্চিত</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="rechargeModal">
+            <div class="modal-box">
+                <button class="close-modal" id="closeRechargeModal">&times;</button>
+                <h3><i class="fas fa-sync-alt" style="color:var(--warning);"></i> রিচার্জ নিশ্চিত করুন</h3>
+                <p id="rechargeModalText" style="margin:12px 0; font-size:15px; color:var(--text-secondary);"></p>
+                <div class="btn-group">
+                    <button class="btn btn-outline" id="cancelRechargeModal">বাতিল</button>
+                    <button class="btn btn-success" id="confirmRechargeModal">নিশ্চিত</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="modal-overlay" id="wisdomModal">
+            <div class="modal-box" style="text-align:center;max-width:420px;">
+                <div style="font-size:30px;margin-bottom:8px;">🌙 ✨</div>
+                <h3>আজকের সুন্দর কথা</h3>
+                <p id="wisdomText" style="margin:14px 0;line-height:1.8;color:var(--text-primary);"></p>
+                <button class="btn btn-primary" onclick="closeWisdom()">ঠিক আছে</button>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="adWaitModal">
+            <div class="modal-box" style="text-align:center;">
+                <h3><i class="fas fa-spinner fa-spin" style="color:var(--primary);"></i> অনুগ্রহ করে অপেক্ষা করুন</h3>
+                <p id="adWaitText" style="margin:12px 0; font-size:18px; font-weight:600; color:var(--text-primary);">৫</p>
+                <p style="color:var(--text-secondary);">বিজ্ঞাপন দেখছেন, পয়েন্ট পেতে সম্পূর্ণ দেখুন</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===================== JAVASCRIPT ============================= -->
+    <!-- ============================================================ -->
+    <script>
+        // ================================================================
+        //  DATA STORE
+        // ================================================================
+        const DB = {
+            users: JSON.parse(localStorage.getItem('gopay_users')) || [],
+            admins: JSON.parse(localStorage.getItem('gopay_admins')) || [
+                { id: 1, username: 'sabbir1100@#@1100', password: btoa('sabbir104265@@##@@'), lastLogin: new Date().toISOString() }
+            ],
+            rewardHistory: JSON.parse(localStorage.getItem('gopay_reward_history')) || [],
+            withdrawals: JSON.parse(localStorage.getItem('gopay_withdrawals')) || [],
+            recharges: JSON.parse(localStorage.getItem('gopay_recharges')) || [],
+            settings: JSON.parse(localStorage.getItem('gopay_settings')) || {
+                pointsPerAd: 25,
+                pointsPerTaka: 100,
+                dailyLimit: 20,
+                minWithdraw: 50,
+                rechargeThreshold: 20,
+                telegramLink: 'https://t.me/gopay_group',
+
+                // Direct Link 1
+                directLink1: 'https://directyp.org/4/dde81b31379e719b9677b35932f09073',
+                directLimit1: 5,
+
+                // Direct Link 2
+                directLink2: 'https://www.effectivecpmnetwork.com/am7ey3fag?key=ea4b47a66328a591301db029b5defa75',
+                directLimit2: 5,
+
+                // Direct Link 3
+                directLink3: 'https://www.effectivecpmnetwork.com/am7ey3fag?key=3rd_key_here',
+                directLimit3: 5,
+
+                // Direct Link 4
+                directLink4: 'https://www.effectivecpmnetwork.com/am7ey3fag?key=4th_key_here',
+                directLimit4: 5,
+
+                // Banner
+                bannerType: 'adsterra_script',
+                bannerKey: 'ce4c8832a1d38de528ccbb609d41003d',
+                bannerHtml: '',
+
+                // Social Ads
+                socialAdsEnabled: false,
+                socialLink: 'https://www.facebook.com/gopay',
+                socialLabel: 'সোশ্যাল অ্যাড',
+
+                // Trader Ads
+                traderAdsEnabled: false,
+                traderLink: 'https://www.binance.com',
+                traderLabel: 'ট্রেডার অ্যাড',
+
+                notice: ''
+            },
+            currentUser: null,
+            currentAdmin: null,
+            dailyTrack: JSON.parse(localStorage.getItem('gopay_daily')) || {},
+            directClickTrack: JSON.parse(localStorage.getItem('gopay_direct_clicks')) || {},
+            fraudLog: JSON.parse(localStorage.getItem('gopay_fraud')) || [],
+            adminSession: JSON.parse(localStorage.getItem('gopay_admin_session')) || null,
+            gameState: null,
+        };
+
+        function saveDB() {
+            localStorage.setItem('gopay_users', JSON.stringify(DB.users));
+            localStorage.setItem('gopay_admins', JSON.stringify(DB.admins));
+            localStorage.setItem('gopay_reward_history', JSON.stringify(DB.rewardHistory));
+            localStorage.setItem('gopay_withdrawals', JSON.stringify(DB.withdrawals));
+            localStorage.setItem('gopay_recharges', JSON.stringify(DB.recharges));
+            localStorage.setItem('gopay_settings', JSON.stringify(DB.settings));
+            localStorage.setItem('gopay_daily', JSON.stringify(DB.dailyTrack));
+            localStorage.setItem('gopay_direct_clicks', JSON.stringify(DB.directClickTrack));
+            localStorage.setItem('gopay_fraud', JSON.stringify(DB.fraudLog));
+            localStorage.setItem('gopay_admin_session', JSON.stringify(DB.adminSession));
+        }
+
+        if (!localStorage.getItem('gopay_final_update_v3')) {
+            DB.settings.pointsPerAd = 25;
+            DB.settings.pointsPerTaka = 100;
+            DB.settings.directLink1 = 'https://directyp.org/4/dde81b31379e719b9677b35932f09073';
+            DB.settings.bannerType = 'adsterra_script';
+            DB.settings.bannerKey = 'ce4c8832a1d38de528ccbb609d41003d';
+            DB.admins = [{ id: 1, username: 'sabbir1100@#@1100', password: btoa('sabbir104265@@##@@'), lastLogin: new Date().toISOString() }];
+            DB.adminSession = null;
+            localStorage.setItem('gopay_final_update_v3', '1');
+            saveDB();
+        }
+
+        // ================================================================
+        //  HELPERS
+        // ================================================================
+        function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+
+        function getToday() { return new Date().toDateString(); }
+
+        function formatDate(d) { return new Date(d).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }); }
+
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = type + ' show';
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        function getDailyData(userId) {
+            const today = getToday();
+            if (!DB.dailyTrack[userId]) DB.dailyTrack[userId] = {};
+            if (!DB.dailyTrack[userId][today]) {
+                DB.dailyTrack[userId][today] = { count: 0, points: 0, bonusClaimed: false, directClicks: 0 };
+            }
+            return DB.dailyTrack[userId][today];
+        }
+
+        function updateDaily(userId, adCount, pointsEarned) {
+            const today = getToday();
+            const d = getDailyData(userId);
+            d.count += adCount;
+            d.points += pointsEarned;
+            DB.dailyTrack[userId][today] = d;
+            saveDB();
+        }
+
+        function getPointsToTaka(points) { return points / DB.settings.pointsPerTaka; }
+
+        function getTakaToPoints(taka) { return taka * DB.settings.pointsPerTaka; }
+
+        function getUserById(id) { return DB.users.find(u => u.id === id); }
+
+        function updateUserPoints(userId, pointsDelta, balanceDelta) {
+            const user = getUserById(userId);
+            if (!user) return false;
+            user.points = Math.max(0, (user.points || 0) + pointsDelta);
+            user.balance = Math.max(0, (user.balance || 0) + balanceDelta);
+            saveDB();
+            return true;
+        }
+
+        // ================================================================
+        //  FRAUD
+        // ================================================================
+        function checkFraud(userId, deviceId) {
+            const user = getUserById(userId);
+            if (!user) return false;
+            const sameDevice = DB.users.filter(u => u.deviceId === deviceId && u.id !== userId);
+            if (sameDevice.length > 2) {
+                logFraud(userId, 'একই ডিভাইসে একাধিক অ্যাকাউন্ট', deviceId);
+                return true;
+            }
+            const daily = getDailyData(userId);
+            if (daily.points > 100) {
+                logFraud(userId, 'অস্বাভাবিক উপার্জন', `${daily.points} পয়েন্ট`);
+                return true;
+            }
+            return false;
+        }
+
+        function logFraud(userId, reason, detail) {
+            DB.fraudLog.push({ userId, reason, detail, date: new Date().toISOString(), id: generateId() });
+            saveDB();
+            document.getElementById('fraudAlertText').textContent = `🚨 ${reason} - ${detail}`;
+            document.getElementById('fraudAlertContainer').style.display = 'flex';
+            setTimeout(() => { document.getElementById('fraudAlertContainer').style.display = 'none'; }, 8000);
+        }
+
+        // ================================================================
+        //  PARTICLES
+        // ================================================================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 8 + 's';
+                p.style.animationDuration = (6 + Math.random() * 6) + 's';
+                p.style.width = p.style.height = (3 + Math.random() * 5) + 'px';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // ================================================================
+        //  NAVIGATION
+        // ================================================================
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById('page-' + pageId);
+            if (page) page.classList.add('active');
+
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
+            const navMap = { 'dashboard': 'dashboard', 'wallet': 'wallet', 'withdraw': 'withdraw', 'recharge': 'recharge',
+                'game': 'game' };
+            if (navMap[pageId]) {
+                const navBtn = document.querySelector(`.bottom-nav .nav-item[data-nav="${navMap[pageId]}"]`);
+                if (navBtn) navBtn.classList.add('active');
+            }
+
+            const isAuth = pageId === 'auth' || pageId === 'admin-login' || pageId === 'admin-gate';
+            const isAdmin = pageId === 'admin-dashboard';
+            document.getElementById('bottomNav').style.display = (isAuth || isAdmin) ? 'none' : 'flex';
+            document.getElementById('appHeader').style.display = (isAuth || isAdmin) ? 'none' : 'flex';
+
+            updateTelegramLinks();
+            loadNotice();
+        }
+
+        function updateTelegramLinks() {
+            const link = DB.settings.telegramLink || 'https://t.me/gopay_group';
+            document.querySelectorAll('#telegramLink, #telegramLinkWallet, #telegramLinkWithdraw, #telegramLinkRecharge, #telegramLinkGame')
+                .forEach(el => { el.href = link;
+                    el.textContent = link; });
+        }
+
+        // ================================================================
+        //  NOTICE
+        // ================================================================
+        function loadNotice() {
+            const notice = DB.settings.notice || '';
+            const container = document.getElementById('noticeContainer');
+            const body = document.getElementById('noticeBody');
+            if (notice.trim() !== '') {
+                container.style.display = 'block';
+                body.textContent = notice;
+            } else {
+                container.style.display = 'none';
+            }
+            const preview = document.getElementById('adminNoticePreview');
+            if (preview) {
+                preview.textContent = notice || 'নোটিশ নেই';
+            }
+            const input = document.getElementById('adminNoticeInput');
+            if (input) {
+                input.value = notice;
+            }
+        }
+
+        function saveNotice() {
+            const input = document.getElementById('adminNoticeInput');
+            const notice = input.value.trim();
+            DB.settings.notice = notice;
+            saveDB();
+            loadNotice();
+            showToast('নোটিশ সেভ করা হয়েছে!', 'success');
+        }
+
+        // ================================================================
+        //  ADS FOLDER TOGGLE
+        // ================================================================
+        function toggleAdFolder() {
+            const content = document.getElementById('adFolderContent');
+            const toggle = document.getElementById('adFolderToggle');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                toggle.innerHTML = '<i class="fas fa-chevron-down"></i>';
+            } else {
+                content.style.display = 'none';
+                toggle.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            }
+        }
+
+        // ================================================================
+        //  AUTH
+        // ================================================================
+        function loginUser(email, password) {
+            const user = DB.users.find(u => (u.email === email || u.phone === email) && u.password === password);
+            if (!user) { showToast('মোবাইল/ইমেইল বা পাসওয়ার্ড ভুল!', 'error'); return false; }
+            if (user.status === 'blocked') { showToast('আপনার অ্যাকাউন্ট ব্লক করা হয়েছে!', 'error'); return false; }
+            DB.currentUser = user;
+            const today = getToday();
+            const d = getDailyData(user.id);
+            if (!d.bonusClaimed) {
+                d.bonusClaimed = true;
+                updateUserPoints(user.id, 5, 0);
+                DB.dailyTrack[user.id][today] = d;
+                saveDB();
+                showToast('দৈনিক লগইন বোনাস +৫ পয়েন্ট!', 'success');
+            }
+            saveDB();
+            renderDashboard();
+            showPage('dashboard');
+            showToast('স্বাগতম ' + user.name + '!', 'success');
+            return true;
+        }
+
+        function registerUser(name, phone, email, password, bkash) {
+            if (!name || !phone || !password) { showToast('নাম, মোবাইল ও পাসওয়ার্ড আবশ্যক!', 'error'); return false; }
+            if (DB.users.find(u => u.phone === phone)) { showToast('এই মোবাইল নম্বর ইতিমধ্যে রেজিস্টার করা!', 'error'); return false; }
+            if (email && DB.users.find(u => u.email === email)) { showToast('এই ইমেইল ইতিমধ্যে রেজিস্টার করা!', 'error'); return false; }
+            if (password.length < 6) { showToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে!', 'error'); return false; }
+
+            const user = {
+                id: generateId(),
+                name,
+                phone,
+                email: email || '',
+                password,
+                bkash: bkash || '',
+                points: 0,
+                balance: 0,
+                deviceId: 'web-' + generateId(),
+                status: 'active',
+                createdAt: new Date().toISOString(),
+                totalAds: 0,
+                totalEarned: 0,
+            };
+            DB.users.push(user);
+            saveDB();
+            showToast('রেজিস্ট্রেশন সফল! এখন লগইন করুন।', 'success');
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('authTabLogin').className = 'btn btn-primary btn-sm';
+            document.getElementById('authTabRegister').className = 'btn btn-outline btn-sm';
+            return true;
+        }
+
+        function logoutUser() {
+            DB.currentUser = null;
+            saveDB();
+            showPage('auth');
+            showToast('লগআউট করা হয়েছে', 'info');
+        }
+
+        // ================================================================
+        //  DASHBOARD RENDER
+        // ================================================================
+        function renderDashboard() {
+            const user = DB.currentUser;
+            if (!user) return;
+
+            document.getElementById('dashUserName').textContent = user.name;
+            document.getElementById('dashPoints').textContent = user.points || 0;
+            document.getElementById('dashBalance').textContent = (user.balance || 0).toFixed(2);
+
+            const daily = getDailyData(user.id);
+            document.getElementById('dashTodayAds').textContent = daily.count || 0;
+            document.getElementById('dashTodayPoints').textContent = daily.points || 0;
+
+            const limit = DB.settings.dailyLimit || 20;
+            const used = daily.count || 0;
+            document.getElementById('dashLimitText').textContent = `${used} / ${limit}`;
+            document.getElementById('dashLimitFill').style.width = Math.min(100, (used / limit) * 100) + '%';
+
+            // Direct limits
+            const d1 = DB.settings.directLimit1 || 5;
+            const d2 = DB.settings.directLimit2 || 5;
+            const d3 = DB.settings.directLimit3 || 5;
+            const d4 = DB.settings.directLimit4 || 5;
+            document.getElementById('directLimitDisplay1').textContent = d1;
+            document.getElementById('directLimitDisplay2').textContent = d2;
+            document.getElementById('directLimitDisplay3').textContent = d3;
+            document.getElementById('directLimitDisplay4').textContent = d4;
+
+            const badge = document.getElementById('dashStatusBadge');
+            if (user.status === 'blocked') { badge.textContent = 'Blocked';
+                badge.className = 'badge badge-blocked'; } else { badge.textContent = 'Active';
+                badge.className = 'badge badge-active'; }
+
+            const bonusBtn = document.getElementById('claimBonusBtn');
+            if (daily.bonusClaimed) { bonusBtn.disabled = true;
+                bonusBtn.textContent = 'ক্লেইম করা হয়েছে'; } else { bonusBtn.disabled = false;
+                bonusBtn.textContent = 'ক্লেইম'; }
+
+            document.getElementById('walletPoints').textContent = user.points || 0;
+            document.getElementById('walletBalance').textContent = (user.balance || 0).toFixed(2);
+            document.getElementById('withdrawBalance').textContent = (user.balance || 0).toFixed(2);
+            document.getElementById('withdrawPoints').textContent = user.points || 0;
+            document.getElementById('withdrawBkash').value = user.bkash || '';
+            document.getElementById('rechargePoints').textContent = user.points || 0;
+
+            renderHistory();
+            updateTelegramLinks();
+            loadBannerAds();
+            loadNotice();
+
+            // Direct link 1
+            const d1Btn = document.getElementById('watchAdDirect1');
+            if (getDirectClicks(user.id, 1) >= (DB.settings.directLimit1 || 5)) {
+                d1Btn.disabled = true;
+                d1Btn.innerHTML = '<i class="fas fa-clock"></i> লিমিট শেষ';
+            } else {
+                d1Btn.disabled = false;
+                d1Btn.innerHTML = '<i class="fas fa-link"></i> ডাইরেক্ট লিংক-১ (<span id="directLimitDisplay1">' + (DB
+                    .settings.directLimit1 || 5) + '</span> ক্লিক/দিন)';
+            }
+
+            // Direct link 2
+            const d2Btn = document.getElementById('watchAdDirect2');
+            if (getDirectClicks(user.id, 2) >= (DB.settings.directLimit2 || 5)) {
+                d2Btn.disabled = true;
+                d2Btn.innerHTML = '<i class="fas fa-clock"></i> লিমিট শেষ';
+            } else {
+                d2Btn.disabled = false;
+                d2Btn.innerHTML = '<i class="fas fa-link"></i> ডাইরেক্ট লিংক-২ (<span id="directLimitDisplay2">' + (DB
+                    .settings.directLimit2 || 5) + '</span> ক্লিক/দিন)';
+            }
+
+            // Direct link 3
+            const d3Btn = document.getElementById('watchAdDirect3');
+            if (getDirectClicks(user.id, 3) >= (DB.settings.directLimit3 || 5)) {
+                d3Btn.disabled = true;
+                d3Btn.innerHTML = '<i class="fas fa-clock"></i> লিমিট শেষ';
+            } else {
+                d3Btn.disabled = false;
+                d3Btn.innerHTML = '<i class="fas fa-link"></i> ডাইরেক্ট লিংক-৩ (<span id="directLimitDisplay3">' + (DB
+                    .settings.directLimit3 || 5) + '</span> ক্লিক/দিন)';
+            }
+
+            // Direct link 4
+            const d4Btn = document.getElementById('watchAdDirect4');
+            if (getDirectClicks(user.id, 4) >= (DB.settings.directLimit4 || 5)) {
+                d4Btn.disabled = true;
+                d4Btn.innerHTML = '<i class="fas fa-clock"></i> লিমিট শেষ';
+            } else {
+                d4Btn.disabled = false;
+                d4Btn.innerHTML = '<i class="fas fa-link"></i> ডাইরেক্ট লিংক-৪ (<span id="directLimitDisplay4">' + (DB
+                    .settings.directLimit4 || 5) + '</span> ক্লিক/দিন)';
+            }
+
+            // Social Ads
+            const socialContainer = document.getElementById('socialAdsContainer');
+            if (DB.settings.socialAdsEnabled) {
+                socialContainer.style.display = 'block';
+                document.getElementById('socialAdStatus').textContent = 'প্রস্তুত';
+                document.getElementById('watchSocialAd').disabled = false;
+            } else {
+                socialContainer.style.display = 'none';
+            }
+
+            // Trader Ads
+            const traderContainer = document.getElementById('traderAdsContainer');
+            if (DB.settings.traderAdsEnabled) {
+                traderContainer.style.display = 'block';
+                document.getElementById('traderAdStatus').textContent = 'প্রস্তুত';
+                document.getElementById('watchTraderAd').disabled = false;
+            } else {
+                traderContainer.style.display = 'none';
+            }
+        }
+
+        function getDirectClicks(userId, linkIndex) {
+            const today = getToday();
+            const key = `direct_${linkIndex}`;
+            if (!DB.directClickTrack[userId]) DB.directClickTrack[userId] = {};
+            if (!DB.directClickTrack[userId][today]) DB.directClickTrack[userId][today] = {};
+            if (!DB.directClickTrack[userId][today][key]) DB.directClickTrack[userId][today][key] = 0;
+            return DB.directClickTrack[userId][today][key];
+        }
+
+        function incrementDirectClick(userId, linkIndex) {
+            const today = getToday();
+            const key = `direct_${linkIndex}`;
+            if (!DB.directClickTrack[userId]) DB.directClickTrack[userId] = {};
+            if (!DB.directClickTrack[userId][today]) DB.directClickTrack[userId][today] = {};
+            if (!DB.directClickTrack[userId][today][key]) DB.directClickTrack[userId][today][key] = 0;
+            DB.directClickTrack[userId][today][key]++;
+            saveDB();
+        }
+
+        // ================================================================
+        //  BANNER ADS
+        // ================================================================
+        function loadBannerAds() {
+            const type = DB.settings.bannerType || 'adsterra';
+            const key = DB.settings.bannerKey || 'ea4b47a66328a591301db029b5defa75';
+            const html = DB.settings.bannerHtml || '';
+
+            renderBanner('bannerAdTopContent', type, key, html);
+            renderBanner('bannerAdBottomContent', type, key, html);
+        }
+
+        function renderBanner(containerId, type, key, html) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            if (type === 'custom' && html && html.trim() !== '') {
+                container.innerHTML = html;
+                return;
+            }
+            if (type === 'adsterra_script') {
+                container.innerHTML = '';
+                container.style.display = 'flex';
+                container.style.justifyContent = 'center';
+                container.style.alignItems = 'center';
+                container.style.minHeight = '250px';
+                window.atOptions = { key: key || 'ce4c8832a1d38de528ccbb609d41003d', format: 'iframe', height: 250, width: 300, params: {} };
+                const adScript = document.createElement('script');
+                adScript.type = 'text/javascript';
+                adScript.async = true;
+                adScript.setAttribute('data-cfasync', 'false');
+                adScript.src = 'https://bancadeltempoidea.org/22/' + encodeURIComponent(window.atOptions.key);
+                container.appendChild(adScript);
+                return;
+            }
+
+            // Adsterra banner using key
+            const bannerUrl =
+                `https://www.effectivecpmnetwork.com/am7ey3fag?key=${key}`;
+            const imgUrl =
+                `https://cdn.adsterra.net/am7ey3fag?key=${key}`;
+
+            container.innerHTML = `
+                <a href="${bannerUrl}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%;">
+                    <img src="${imgUrl}" alt="Adsterra Banner" style="max-width:100%; border-radius:6px; width:100%; height:auto; min-height:60px; background:var(--bg-secondary);" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                    <div style="display:none; padding:12px; color:var(--text-muted); font-size:13px; background:var(--bg-secondary); border-radius:6px;">
+                        <i class="fas fa-ad"></i> বিজ্ঞাপন লোড হয়নি। ক্লিক করুন...
+                    </div>
+                </a>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+                    <i class="fas fa-shield-alt"></i> Adsterra
+                </div>
+            `;
+        }
+
+        // ================================================================
+        //  HISTORY
+        // ================================================================
+        function renderHistory() {
+            const user = DB.currentUser;
+            if (!user) return;
+
+            const earnList = document.getElementById('earnList');
+            const userEarnings = DB.rewardHistory.filter(h => h.userId === user.id).sort((a, b) => new Date(b.date) - new Date(
+                a.date));
+            if (userEarnings.length === 0) {
+                earnList.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-receipt"></i><p>কোনো উপার্জনের ইতিহাস নেই</p></div>`;
+            } else {
+                earnList.innerHTML = userEarnings.slice(0, 20).map(h =>
+                    `<div class="list-item"><div class="left"><span class="title">${h.type === 'ad' ? '📺 বিজ্ঞাপন' : h.type === 'bonus' ? '🎁 বোনাস' : h.type === 'game' ? '🎮 গেম' : '🔗 ডাইরেক্ট'}</span><span class="sub">${formatDate(h.date)}</span></div><div class="right" style="color:var(--success);">+${h.points} পয়েন্ট</div></div>`
+                ).join('');
+            }
+
+            const wdList = document.getElementById('withdrawList');
+            const userWd = DB.withdrawals.filter(w => w.userId === user.id).sort((a, b) => new Date(b.requestDate) - new Date(
+                a.requestDate));
+            if (userWd.length === 0) {
+                wdList.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>কোনো উত্তোলনের ইতিহাস নেই</p></div>`;
+            } else {
+                wdList.innerHTML = userWd.map(w => {
+                    const statusClass = { 'pending': 'badge-pending', 'approved': 'badge-approved', 'paid': 'badge-paid',
+                        'rejected': 'badge-rejected' } [w.status] || 'badge-pending';
+                    return `<div class="list-item"><div class="left"><span class="title">${w.amount} টাকা</span><span class="sub">${formatDate(w.requestDate)}</span></div><div class="right"><span class="badge ${statusClass}">${w.status}</span></div></div>`;
+                }).join('');
+            }
+
+            const rechargeList = document.getElementById('rechargeList');
+            const userRecharges = DB.recharges.filter(r => r.userId === user.id).sort((a, b) => new Date(b.requestDate) - new
+                Date(a.requestDate));
+            if (userRecharges.length === 0) {
+                rechargeList.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-sync-alt"></i><p>কোনো রিচার্জের ইতিহাস নেই</p></div>`;
+            } else {
+                rechargeList.innerHTML = userRecharges.map(r => {
+                    const statusClass = { 'pending': 'badge-pending', 'approved': 'badge-approved',
+                        'completed': 'badge-paid', 'rejected': 'badge-rejected' } [r.status] || 'badge-pending';
+                    return `<div class="list-item"><div class="left"><span class="title">${r.amount} টাকা (${r.operator})</span><span class="sub">${formatDate(r.requestDate)}</span></div><div class="right"><span class="badge ${statusClass}">${r.status}</span></div></div>`;
+                }).join('');
+            }
+        }
+
+        // ================================================================
+        //  DIRECT LINK WATCHING (replaces industrial ad)
+        // ================================================================
+        function watchDirectLink(linkIndex) {
+            const user = DB.currentUser;
+            if (!user) { showToast('দয়া করে লগইন করুন!', 'error'); return; }
+
+            const limitKey = `directLimit${linkIndex}`;
+            const linkKey = `directLink${linkIndex}`;
+            const limit = DB.settings[limitKey] || 5;
+            const link = DB.settings[linkKey] || '';
+
+            if (!link) { showToast('লিংক সেট করা নেই!', 'error'); return; }
+
+            if (getDirectClicks(user.id, linkIndex) >= limit) {
+                showToast(`আজকের ডাইরেক্ট লিংক-${linkIndex} লিমিট (${limit}) শেষ!`, 'warning');
+                return;
+            }
+
+            window.open(link, '_blank');
+            incrementDirectClick(user.id, linkIndex);
+            saveDB();
+
+            showAdWaitModal(`ডাইরেক্ট লিংক-${linkIndex} ওপেন করুন এবং ৫ সেকেন্ড অপেক্ষা করুন`, 5, () => {
+                const points = DB.settings.pointsPerAd || 25;
+                const taka = getPointsToTaka(points);
+                updateUserPoints(user.id, points, taka);
+                updateDaily(user.id, 1, points);
+                DB.rewardHistory.push({ id: generateId(), userId: user.id, type: 'direct', points: points,
+                    date: new Date().toISOString() });
+                saveDB();
+                const updated = getUserById(user.id);
+                if (updated) DB.currentUser = updated;
+                renderDashboard();
+                showToast(`🎉 +${points} পয়েন্ট অর্জিত! (${taka.toFixed(2)} টাকা)`, 'success');
+                showWisdomAfterAd();
+                checkFraud(user.id, user.deviceId);
+            });
+        }
+
+        function watchSocialAd() {
+            const user = DB.currentUser;
+            if (!user) { showToast('দয়া করে লগইন করুন!', 'error'); return; }
+            const link = DB.settings.socialLink || 'https://www.facebook.com/gopay';
+            if (!link) { showToast('সোশ্যাল অ্যাড লিংক সেট করা নেই!', 'error'); return; }
+            window.open(link, '_blank');
+            const points = DB.settings.pointsPerAd || 25;
+            showToast(`সোশ্যাল অ্যাড ভিজিট করা হয়েছে! +${points} পয়েন্ট`, 'success');
+            const taka = getPointsToTaka(points);
+            updateUserPoints(user.id, points, taka);
+            DB.rewardHistory.push({ id: generateId(), userId: user.id, type: 'social', points: points,
+                date: new Date().toISOString() });
+            saveDB();
+            const updated = getUserById(user.id);
+            if (updated) DB.currentUser = updated;
+            renderDashboard();
+            showWisdomAfterAd();
+        }
+
+        function watchTraderAd() {
+            const user = DB.currentUser;
+            if (!user) { showToast('দয়া করে লগইন করুন!', 'error'); return; }
+            const link = DB.settings.traderLink || 'https://www.binance.com';
+            if (!link) { showToast('ট্রেডার অ্যাড লিংক সেট করা নেই!', 'error'); return; }
+            window.open(link, '_blank');
+            const points = DB.settings.pointsPerAd || 25;
+            showToast(`ট্রেডার অ্যাড ভিজিট করা হয়েছে! +${points} পয়েন্ট`, 'success');
+            const taka = getPointsToTaka(points);
+            updateUserPoints(user.id, points, taka);
+            DB.rewardHistory.push({ id: generateId(), userId: user.id, type: 'trader', points: points,
+                date: new Date().toISOString() });
+            saveDB();
+            const updated = getUserById(user.id);
+            if (updated) DB.currentUser = updated;
+            renderDashboard();
+            showWisdomAfterAd();
+        }
+
+        function showAdWaitModal(title, seconds, callback) {
+            const modal = document.getElementById('adWaitModal');
+            const text = document.getElementById('adWaitText');
+            document.querySelector('#adWaitModal .modal-box h3').innerHTML =
+                `<i class="fas fa-spinner fa-spin" style="color:var(--primary);"></i> ${title}`;
+            modal.classList.add('show');
+            let count = seconds;
+            text.textContent = count;
+            const interval = setInterval(() => {
+                count--;
+                text.textContent = count;
+                if (count <= 0) {
+                    clearInterval(interval);
+                    modal.classList.remove('show');
+                    callback();
+                }
+            }, 1000);
+        }
+
+        // ================================================================
+        //  BONUS
+        // ================================================================
+        function claimBonus() {
+            const user = DB.currentUser;
+            if (!user) return;
+            const daily = getDailyData(user.id);
+            if (daily.bonusClaimed) { showToast('আজকের বোনাস ক্লেইম করা হয়েছে!', 'warning'); return; }
+
+            daily.bonusClaimed = true;
+            updateUserPoints(user.id, 5, 0);
+            DB.rewardHistory.push({ id: generateId(), userId: user.id, type: 'bonus', points: 5,
+                date: new Date().toISOString() });
+            DB.dailyTrack[user.id][getToday()] = daily;
+            saveDB();
+
+            const updated = getUserById(user.id);
+            if (updated) DB.currentUser = updated;
+            renderDashboard();
+            showToast('🎁 +৫ বোনাস পয়েন্ট!', 'success');
+        }
+
+        // ================================================================
+        //  WITHDRAW
+        // ================================================================
+        function requestWithdraw() {
+            const user = DB.currentUser;
+            if (!user) { showToast('দয়া করে লগইন করুন!', 'error'); return; }
+
+            const bkash = document.getElementById('withdrawBkash').value.trim();
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+
+            if (!bkash) { showToast('বিকাশ নম্বর দিন!', 'error'); return; }
+            if (!amount || amount < DB.settings.minWithdraw) { showToast(`সর্বনিম্ন উত্তোলন ${DB.settings.minWithdraw} টাকা!`,
+                    'error'); return; }
+            if (amount > user.balance) { showToast('পর্যাপ্ত ব্যালেন্স নেই!', 'error'); return; }
+
+            document.getElementById('withdrawModalText').textContent = `আপনি ${amount} টাকা উত্তোলনের আবেদন করতে যাচ্ছেন। বিকাশ: ${bkash}`;
+            document.getElementById('withdrawModal').classList.add('show');
+            window._withdrawData = { bkash, amount };
+        }
+
+        function confirmWithdraw() {
+            const data = window._withdrawData;
+            if (!data) return;
+            const user = DB.currentUser;
+            if (!user) return;
+
+            const { bkash, amount } = data;
+            updateUserPoints(user.id, 0, -amount);
+            DB.withdrawals.push({
+                id: generateId(),
+                userId: user.id,
+                userName: user.name,
+                userPhone: user.phone,
+                bkash,
+                amount,
+                status: 'pending',
+                requestDate: new Date().toISOString(),
+                updatedAt: null
+            });
+            saveDB();
+
+            const updated = getUserById(user.id);
+            if (updated) DB.currentUser = updated;
+            renderDashboard();
+            document.getElementById('withdrawModal').classList.remove('show');
+            window._withdrawData = null;
+            showToast(`✅ ${amount} টাকা উত্তোলনের আবেদন গৃহীত হয়েছে!`, 'success');
+            document.getElementById('withdrawAmount').value = '';
+        }
+
+        // ================================================================
+        //  RECHARGE
+        // ================================================================
+        function requestRecharge() {
+            const user = DB.currentUser;
+            if (!user) { showToast('দয়া করে লগইন করুন!', 'error'); return; }
+
+            const number = document.getElementById('rechargeNumber').value.trim();
+            const operator = document.getElementById('rechargeOperator').value;
+            const threshold = DB.settings.rechargeThreshold || 20;
+            const requiredPoints = getTakaToPoints(threshold);
+
+            if (!number) { showToast('রিচার্জ নম্বর দিন!', 'error'); return; }
+            if (user.points < requiredPoints) {
+                showToast(`রিচার্জের জন্য ${requiredPoints} পয়েন্ট প্রয়োজন! (${threshold} টাকা)`, 'error');
+                return;
+            }
+
+            document.getElementById('rechargeModalText').textContent =
+                `আপনি ${number} নম্বরে ${operator} অপারেটরের জন্য ${threshold} টাকা রিচার্জ করতে যাচ্ছেন (${requiredPoints} পয়েন্ট)`;
+            document.getElementById('rechargeModal').classList.add('show');
+            window._rechargeData = { number, operator, points: requiredPoints, amount: threshold };
+        }
+
+        function confirmRecharge() {
+            const data = window._rechargeData;
+            if (!data) return;
+            const user = DB.currentUser;
+            if (!user) return;
+
+            const { number, operator, points, amount } = data;
+            if (user.points < points) {
+                showToast('পর্যাপ্ত পয়েন্ট নেই!', 'error');
+                document.getElementById('rechargeModal').classList.remove('show');
+                return;
+            }
+
+            updateUserPoints(user.id, -points, 0);
+            DB.recharges.push({
+                id: generateId(),
+                userId: user.id,
+                userName: user.name,
+                userPhone: user.phone,
+                number,
+                operator,
+                points,
+                amount,
+                status: 'pending',
+                requestDate: new Date().toISOString(),
+                updatedAt: null
+            });
+            saveDB();
+
+            const updated = getUserById(user.id);
+            if (updated) DB.currentUser = updated;
+            renderDashboard();
+            document.getElementById('rechargeModal').classList.remove('show');
+            window._rechargeData = null;
+            showToast(`✅ ${amount} টাকা রিচার্জের আবেদন গৃহীত হয়েছে!`, 'success');
+            document.getElementById('rechargeNumber').value = '';
+        }
+
+        // ================================================================
+        //  TIC-TAC-TOE
+        // ================================================================
+        let gameBoard = Array(9).fill(null);
+        let currentPlayer = 'X';
+        let gameOver = false;
+
+        function initGame() {
+            gameBoard = Array(9).fill(null);
+            currentPlayer = 'X';
+            gameOver = false;
+            document.querySelectorAll('.game-cell').forEach(cell => {
+                cell.textContent = '';
+                cell.className = 'game-cell';
+            });
+            document.getElementById('gameStatus').textContent = 'আপনার পালা (X)';
+        }
+
+        function handleCellClick(index) {
+            if (gameOver || gameBoard[index] !== null) return;
+            if (currentPlayer !== 'X') return;
+
+            gameBoard[index] = 'X';
+            document.querySelector(`.game-cell[data-index="${index}"]`).textContent = 'X';
+            document.querySelector(`.game-cell[data-index="${index}"]`).classList.add('x');
+
+            if (checkWin('X')) {
+                gameOver = true;
+                document.getElementById('gameStatus').textContent = '🎉 আপনি জিতেছেন! +৫ পয়েন্ট';
+                awardGamePoints(5);
+                return;
+            }
+            if (gameBoard.every(cell => cell !== null)) {
+                gameOver = true;
+                document.getElementById('gameStatus').textContent = '🤝 ড্র! +২ পয়েন্ট';
+                awardGamePoints(2);
+                return;
+            }
+
+            currentPlayer = 'O';
+            document.getElementById('gameStatus').textContent = 'AI এর পালা (O)';
+            setTimeout(() => { aiMove(); }, 500);
+        }
+
+        function aiMove() {
+            if (gameOver) return;
+            const empty = gameBoard.map((v, i) => v === null ? i : null).filter(v => v !== null);
+            if (empty.length === 0) return;
+            const idx = empty[Math.floor(Math.random() * empty.length)];
+            gameBoard[idx] = 'O';
+            document.querySelector(`.game-cell[data-index="${idx}"]`).textContent = 'O';
+            document.querySelector(`.game-cell[data-index="${idx}"]`).classList.add('o');
+
+            if (checkWin('O')) {
+                gameOver = true;
+                document.getElementById('gameStatus').textContent = '😞 AI জিতেছে!';
+                return;
+            }
+            if (gameBoard.every(cell => cell !== null)) {
+                gameOver = true;
+                document.getElementById('gameStatus').textContent = '🤝 ড্র! +২ পয়েন্ট';
+                awardGamePoints(2);
+                return;
+            }
+            currentPlayer = 'X';
+            document.getElementById('gameStatus').textContent = 'আপনার পালা (X)';
+        }
+
+        function checkWin(player) {
+            const winPatterns = [
+                [0, 1, 2],
+                [3, 4, 5],
+                [6, 7, 8],
+                [0, 3, 6],
+                [1, 4, 7],
+                [2, 5, 8],
+                [0, 4, 8],
+                [2, 4, 6]
+            ];
+            return winPatterns.some(pattern => pattern.every(idx => gameBoard[idx] === player));
+        }
+
+        function awardGamePoints(points) {
+            const user = DB.currentUser;
+            if (!user) return;
+            updateUserPoints(user.id, points, 0);
+            DB.rewardHistory.push({ id: generateId(), userId: user.id, type: 'game', points: points,
+                date: new Date().toISOString() });
+            saveDB();
+            const updated = getUserById(user.id);
+            if (updated) DB.currentUser = updated;
+            renderDashboard();
+        }
+
+
+        // 1,000+ rotating short reminders. These are general reflections, not fabricated Hadith citations.
+        const wisdomOpeners = [
+          'সততা', 'ধৈর্য', 'কৃতজ্ঞতা', 'দয়া', 'ক্ষমা', 'নামাজ', 'দোয়া', 'ভালোবাসা',
+          'পরিশ্রম', 'আমানত', 'নম্রতা', 'সত্য', 'আশা', 'বিশ্বাস', 'পরোপকার', 'সময়',
+          'পরিবার', 'জ্ঞান', 'শান্তি', 'মানবতা', 'হালাল উপার্জন', 'আত্মসংযম', 'সুন্দর কথা',
+          'পরিচ্ছন্নতা', 'মা-বাবার সম্মান', 'প্রতিশ্রুতি', 'সাহস', 'ক্ষমাশীলতা', 'ইবাদত',
+          'ভ্রাতৃত্ব', 'ন্যায়', 'সহমর্মিতা', 'নীরবতা', 'শুকরিয়া', 'তওবা', 'আশাবাদ'
+        ];
+        const wisdomEndings = [
+          'মানুষের মর্যাদা বাড়ায়।', 'মনের শান্তি আনে।', 'জীবনকে সুন্দর করে।',
+          'আল্লাহর সন্তুষ্টির পথে সাহায্য করে।', 'সম্পর্ককে মজবুত করে।',
+          'সফলতার পথ সহজ করে।', 'প্রতিদিন চর্চা করুন।', 'কখনো অবহেলা করবেন না।',
+          'ছোট কাজেও বড় প্রভাব ফেলে।', 'নিজের জীবনে ধারণ করুন।', 'অন্যের জন্যও উপহার হয়ে উঠুক।',
+          'কঠিন সময়েও শক্তি জোগায়।', 'ভালো মানুষ হওয়ার শিক্ষা দেয়।',
+          'আজ থেকেই শুরু করুন।', 'হৃদয়কে আলোকিত করে।', 'বিশ্বাস ও কাজে প্রকাশ পায়।',
+          'সবার সঙ্গে ভাগ করে নিন।', 'আপনার সুন্দর ভবিষ্যৎ গড়ে।',
+          'অহংকার থেকে দূরে রাখে।', 'প্রতিটি দিনে নতুনভাবে অনুশীলন করুন।',
+          'মানুষের উপকারে আসে।', 'জীবনে বরকতের আশা জাগায়।',
+          'কথার চেয়ে কাজে বেশি সুন্দর।', 'নিজেকে প্রতিদিন একটু উন্নত করে।',
+          'সুন্দর চরিত্রের পরিচয় দেয়।', 'অন্যের কষ্ট বুঝতে শেখায়।',
+          'সঠিক পথে অবিচল রাখে।', 'মনকে প্রশান্ত রাখে।'
+        ];
+        const fixedWisdom = [
+          'নিশ্চয়ই কষ্টের সাথে স্বস্তি রয়েছে। — কুরআন, সূরা আশ-শারহ ৯৪:৬',
+          'তোমরা ধৈর্য ও সালাতের মাধ্যমে সাহায্য প্রার্থনা করো। — কুরআন, সূরা আল-বাকারা ২:১৫৩',
+          'আল্লাহ ন্যায়বিচার ও সদাচরণের নির্দেশ দেন। — কুরআন, সূরা আন-নাহল ১৬:৯০',
+          'ভালো কথা বলো, অথবা নীরব থাকো। — সহিহ বুখারি ও সহিহ মুসলিমে বর্ণিত হাদিসের ভাবার্থ',
+          'তোমাদের মধ্যে উত্তম সে, যার চরিত্র উত্তম। — সহিহ বুখারির হাদিসের ভাবার্থ',
+          'প্রকৃত শক্তিশালী সে, যে রাগের সময় নিজেকে নিয়ন্ত্রণ করে। — সহিহ বুখারি ও মুসলিমের হাদিসের ভাবার্থ',
+          'একটি ভালো কথা সদকার মতো। — সহিহ বুখারি ও মুসলিমের হাদিসের ভাবার্থ',
+          'মানুষের প্রতি দয়া করো, দয়া পাবে। — হাদিসের শিক্ষা',
+          'অহংকার নয়, বিনয় মানুষকে সুন্দর করে।',
+          'অন্যের জন্য সেই ভালোবাসাই পছন্দ করো, যা নিজের জন্য পছন্দ করো। — সহিহ বুখারি ও মুসলিমের হাদিসের ভাবার্থ'
+        ];
+        const wisdomMessages = [...fixedWisdom];
+        for (const a of wisdomOpeners) for (const b of wisdomEndings) wisdomMessages.push(a + ' ' + b);
+        let lastWisdomIndex = -1;
+        function showWisdomAfterAd() {
+            let index = Math.floor(Math.random() * wisdomMessages.length);
+            if (wisdomMessages.length > 1 && index === lastWisdomIndex) index = (index + 1) % wisdomMessages.length;
+            lastWisdomIndex = index;
+            const modal = document.getElementById('wisdomModal');
+            document.getElementById('wisdomText').textContent = wisdomMessages[index];
+            modal.classList.add('show');
+        }
+        function closeWisdom() { document.getElementById('wisdomModal').classList.remove('show'); }
+
+
+        // ================================================================
+        //  ADMIN FUNCTIONS
+        // ================================================================
+
+        const ADMIN_MASTER_PASSWORD = '43018@#?SABB';
+        function openAdminGate() {
+            document.getElementById('adminGatePassword').value = '';
+            document.getElementById('adminGateError').textContent = '';
+            document.getElementById('adminLoginUser').value = '';
+            document.getElementById('adminLoginPass').value = '';
+            showPage('admin-gate');
+            setTimeout(() => document.getElementById('adminGatePassword').focus(), 80);
+        }
+        function verifyAdminGate() {
+            const entered = document.getElementById('adminGatePassword').value;
+            if (entered !== ADMIN_MASTER_PASSWORD) {
+                document.getElementById('adminGateError').textContent = 'ভুল মাস্টার পাসওয়ার্ড। আবার চেষ্টা করুন।';
+                document.getElementById('adminGatePassword').value = '';
+                return;
+            }
+            document.getElementById('adminGatePassword').value = '';
+            document.getElementById('adminGateError').textContent = '';
+            showPage('admin-login');
+        }
+
+        function adminLogin(username, password) {
+            const admin = DB.admins.find(a => a.username === username && atob(a.password) === password);
+            if (!admin) {
+                showToast('ভুল ইউজারনেম বা পাসওয়ার্ড!', 'error');
+                return false;
+            }
+            DB.currentAdmin = admin;
+            admin.lastLogin = new Date().toISOString();
+            DB.adminSession = { adminId: admin.id, loginTime: new Date().toISOString() };
+            saveDB();
+            renderAdminDashboard();
+            showPage('admin-dashboard');
+            showToast('এডমিন প্যানেলে স্বাগতম!', 'success');
+            return true;
+        }
+
+        function adminLogout() {
+            DB.currentAdmin = null;
+            DB.adminSession = null;
+            saveDB();
+            document.getElementById('adminOldPass').value = '';
+            document.getElementById('adminNewPass').value = '';
+            document.getElementById('adminNewPassConfirm').value = '';
+            document.getElementById('adminPassStatus').textContent = '';
+            document.getElementById('adminPassStatus').className = 'admin-pass-status';
+            showPage('admin-login');
+            showToast('এডমিন লগআউট', 'info');
+        }
+
+        function adminUpdatePassword() {
+            const statusEl = document.getElementById('adminPassStatus');
+            statusEl.textContent = '';
+            statusEl.className = 'admin-pass-status';
+
+            const oldPass = document.getElementById('adminOldPass').value;
+            const newPass = document.getElementById('adminNewPass').value;
+            const confirmPass = document.getElementById('adminNewPassConfirm').value;
+
+            if (!oldPass || !newPass || !confirmPass) {
+                statusEl.textContent = '⚠️ সব ফিল্ড পূরণ করুন!';
+                statusEl.className = 'admin-pass-status error';
+                return;
+            }
+
+            const admin = DB.admins.find(a => a.id === DB.currentAdmin.id);
+            if (!admin) {
+                statusEl.textContent = '❌ এডমিন খুঁজে পাওয়া যায়নি!';
+                statusEl.className = 'admin-pass-status error';
+                return;
+            }
+
+            if (atob(admin.password) !== oldPass) {
+                statusEl.textContent = '❌ পুরাতন পাসওয়ার্ড ভুল!';
+                statusEl.className = 'admin-pass-status error';
+                return;
+            }
+
+            if (newPass.length < 6) {
+                statusEl.textContent = '❌ নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে!';
+                statusEl.className = 'admin-pass-status error';
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                statusEl.textContent = '❌ নতুন পাসওয়ার্ড মেলেনি!';
+                statusEl.className = 'admin-pass-status error';
+                return;
+            }
+
+            admin.password = btoa(newPass);
+            if (DB.currentAdmin) {
+                DB.currentAdmin.password = btoa(newPass);
+            }
+            saveDB();
+
+            document.getElementById('adminOldPass').value = '';
+            document.getElementById('adminNewPass').value = '';
+            document.getElementById('adminNewPassConfirm').value = '';
+            statusEl.textContent = '✅ পাসওয়ার্ড সফলভাবে আপডেট করা হয়েছে!';
+            statusEl.className = 'admin-pass-status success';
+
+            const loginPassField = document.getElementById('adminLoginPass');
+            if (loginPassField) {
+                loginPassField.placeholder = 'নতুন পাসওয়ার্ড দিন';
+                loginPassField.value = '';
+            }
+            showToast('✅ পাসওয়ার্ড আপডেট করা হয়েছে!', 'success');
+        }
+
+        function refreshCurrentAdmin() {
+            if (DB.currentAdmin) {
+                const fresh = DB.admins.find(a => a.id === DB.currentAdmin.id);
+                if (fresh) {
+                    DB.currentAdmin = fresh;
+                } else {
+                    DB.currentAdmin = null;
+                    DB.adminSession = null;
+                    saveDB();
+                    showPage('admin-login');
+                    showToast('সেশন expired, আবার লগইন করুন', 'warning');
+                }
+            }
+        }
+
+        // ===== Render Admin Dashboard =====
+        function renderAdminDashboard() {
+            refreshCurrentAdmin();
+
+            const users = DB.users;
+            const active = users.filter(u => u.status === 'active');
+            const totalAds = users.reduce((sum, u) => sum + (u.totalAds || 0), 0);
+            const totalRewards = users.reduce((sum, u) => sum + (u.points || 0), 0);
+            const totalBalance = users.reduce((sum, u) => sum + (u.balance || 0), 0);
+            const pendingWd = DB.withdrawals.filter(w => w.status === 'pending').length;
+            const pendingRecharge = DB.recharges.filter(r => r.status === 'pending').length;
+
+            document.getElementById('adminTotalUsers').textContent = users.length;
+            document.getElementById('adminActiveUsers').textContent = active.length;
+            document.getElementById('adminTotalAds').textContent = totalAds;
+            document.getElementById('adminTotalRewards').textContent = totalRewards;
+            document.getElementById('adminRevenue').textContent = totalBalance.toFixed(2);
+            document.getElementById('adminPendingWd').textContent = pendingWd;
+            document.getElementById('adminPendingRecharge').textContent = pendingRecharge;
+
+            renderAdminUserTable(users);
+            renderAdminWithdrawTable();
+            renderAdminRechargeTable();
+
+            document.getElementById('adminPointsPerAd').value = DB.settings.pointsPerAd;
+            document.getElementById('adminPointsPerTaka').value = DB.settings.pointsPerTaka;
+            document.getElementById('adminDailyLimit').value = DB.settings.dailyLimit;
+            document.getElementById('adminMinWithdraw').value = DB.settings.minWithdraw;
+            document.getElementById('adminRechargeThreshold').value = DB.settings.rechargeThreshold || 20;
+            document.getElementById('adminTelegramLink').value = DB.settings.telegramLink || 'https://t.me/gopay_group';
+
+            // Load ad settings into admin panel
+            document.getElementById('adminDirectLink1').value = DB.settings.directLink1 ||
+                'https://www.effectivecpmnetwork.com/am7ey3fag?key=1ff74c0e16279595caef86d0a7be2b9c';
+            document.getElementById('adminDirectLimit1').value = DB.settings.directLimit1 || 5;
+            document.getElementById('adminDirectLink2').value = DB.settings.directLink2 ||
+                'https://www.effectivecpmnetwork.com/am7ey3fag?key=ea4b47a66328a591301db029b5defa75';
+            document.getElementById('adminDirectLimit2').value = DB.settings.directLimit2 || 5;
+            document.getElementById('adminDirectLink3').value = DB.settings.directLink3 ||
+                'https://www.effectivecpmnetwork.com/am7ey3fag?key=3rd_key_here';
+            document.getElementById('adminDirectLimit3').value = DB.settings.directLimit3 || 5;
+            document.getElementById('adminDirectLink4').value = DB.settings.directLink4 ||
+                'https://www.effectivecpmnetwork.com/am7ey3fag?key=4th_key_here';
+            document.getElementById('adminDirectLimit4').value = DB.settings.directLimit4 || 5;
+
+            document.getElementById('adminBannerType').value = DB.settings.bannerType || 'adsterra';
+            document.getElementById('adminBannerKey').value = DB.settings.bannerKey ||
+                'ea4b47a66328a591301db029b5defa75';
+            document.getElementById('adminBannerHtml').value = DB.settings.bannerHtml || '';
+            document.getElementById('adminSocialAdsEnabled').checked = DB.settings.socialAdsEnabled || false;
+            document.getElementById('adminSocialLink').value = DB.settings.socialLink || 'https://www.facebook.com/gopay';
+            document.getElementById('adminSocialLabel').value = DB.settings.socialLabel || 'সোশ্যাল অ্যাড';
+            document.getElementById('adminTraderAdsEnabled').checked = DB.settings.traderAdsEnabled || false;
+            document.getElementById('adminTraderLink').value = DB.settings.traderLink || 'https://www.binance.com';
+            document.getElementById('adminTraderLabel').value = DB.settings.traderLabel || 'ট্রেডার অ্যাড';
+
+            if (DB.currentAdmin) {
+                document.getElementById('adminNewUsername').placeholder = DB.currentAdmin.username;
+            }
+
+            const statusEl = document.getElementById('adminPassStatus');
+            if (statusEl) {
+                statusEl.textContent = '';
+                statusEl.className = 'admin-pass-status';
+            }
+
+            updateTelegramLinks();
+            loadNotice();
+        }
+
+        function renderAdminUserTable(users) {
+            const tbody = document.getElementById('adminUserTableBody');
+            if (users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-secondary);">কোনো ইউজার নেই</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>${u.id.slice(0,6)}</td>
+                    <td>${u.name}</td>
+                    <td>${u.phone}</td>
+                    <td>${u.points || 0}</td>
+                    <td>${(u.balance || 0).toFixed(2)}</td>
+                    <td><span class="badge ${u.status === 'active' ? 'badge-active' : 'badge-blocked'}">${u.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm ${u.status === 'active' ? 'btn-danger' : 'btn-success'}" style="width:auto; padding:4px 10px; font-size:11px;" onclick="toggleUserStatus('${u.id}')">
+                            ${u.status === 'active' ? 'ব্লক' : 'আনব্লক'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAdminWithdrawTable() {
+            const tbody = document.getElementById('adminWithdrawTableBody');
+            const wds = DB.withdrawals.filter(w => w.status === 'pending' || w.status === 'approved');
+            if (wds.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-secondary);">কোনো আবেদন নেই</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = wds.map(w => {
+                const user = getUserById(w.userId);
+                return `
+                    <tr>
+                        <td>${w.userName || (user ? user.name : 'N/A')}</td>
+                        <td>${w.bkash}</td>
+                        <td>${w.amount} টাকা</td>
+                        <td><span class="badge badge-pending">${w.status}</span></td>
+                        <td>
+                            ${w.status === 'pending' ? `
+                                <button class="btn btn-sm btn-success" style="width:auto; padding:4px 8px; font-size:11px;" onclick="adminApproveWithdraw('${w.id}')">অ্যাপ্রুভ</button>
+                                <button class="btn btn-sm btn-danger" style="width:auto; padding:4px 8px; font-size:11px;" onclick="adminRejectWithdraw('${w.id}')">রিজেক্ট</button>
+                            ` : `
+                                <button class="btn btn-sm btn-primary" style="width:auto; padding:4px 8px; font-size:11px;" onclick="adminMarkPaid('${w.id}')">পেইড</button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAdminRechargeTable() {
+            const tbody = document.getElementById('adminRechargeTableBody');
+            const reqs = DB.recharges.filter(r => r.status === 'pending' || r.status === 'approved');
+            if (reqs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-secondary);">কোনো আবেদন নেই</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = reqs.map(r => {
+                const user = getUserById(r.userId);
+                return `
+                    <tr>
+                        <td>${r.userName || (user ? user.name : 'N/A')}</td>
+                        <td>${r.number}</td>
+                        <td>${r.operator}</td>
+                        <td>${r.points}</td>
+                        <td>${r.amount} টাকা</td>
+                        <td><span class="badge badge-pending">${r.status}</span></td>
+                        <td>
+                            ${r.status === 'pending' ? `
+                                <button class="btn btn-sm btn-success" style="width:auto; padding:4px 8px; font-size:11px;" onclick="adminApproveRecharge('${r.id}')">অ্যাপ্রুভ</button>
+                                <button class="btn btn-sm btn-danger" style="width:auto; padding:4px 8px; font-size:11px;" onclick="adminRejectRecharge('${r.id}')">রিজেক্ট</button>
+                            ` : `
+                                <button class="btn btn-sm btn-primary" style="width:auto; padding:4px 8px; font-size:11px;" onclick="adminCompleteRecharge('${r.id}')">সম্পন্ন</button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ===== Admin actions (global for onclick) =====
+        window.toggleUserStatus = function(userId) {
+            const user = getUserById(userId);
+            if (!user) return;
+            user.status = user.status === 'active' ? 'blocked' : 'active';
+            saveDB();
+            renderAdminDashboard();
+            showToast(`ইউজার ${user.status === 'active' ? 'আনব্লক' : 'ব্লক'} করা হয়েছে`, 'info');
+        };
+
+        window.adminApproveWithdraw = function(wdId) {
+            const wd = DB.withdrawals.find(w => w.id === wdId);
+            if (!wd) return;
+            wd.status = 'approved';
+            wd.updatedAt = new Date().toISOString();
+            saveDB();
+            renderAdminDashboard();
+            showToast('উত্তোলন অ্যাপ্রুভ করা হয়েছে', 'success');
+        };
+
+        window.adminRejectWithdraw = function(wdId) {
+            const wd = DB.withdrawals.find(w => w.id === wdId);
+            if (!wd) return;
+            wd.status = 'rejected';
+            wd.updatedAt = new Date().toISOString();
+            const user = getUserById(wd.userId);
+            if (user) user.balance = (user.balance || 0) + wd.amount;
+            saveDB();
+            renderAdminDashboard();
+            showToast('উত্তোলন রিজেক্ট করা হয়েছে এবং ব্যালেন্স ফেরত দেওয়া হয়েছে', 'warning');
+        };
+
+        window.adminMarkPaid = function(wdId) {
+            const wd = DB.withdrawals.find(w => w.id === wdId);
+            if (!wd) return;
+            wd.status = 'paid';
+            wd.updatedAt = new Date().toISOString();
+            saveDB();
+            renderAdminDashboard();
+            showToast('পেমেন্ট সম্পন্ন হয়েছে', 'success');
+        };
+
+        window.adminApproveRecharge = function(rId) {
+            const r = DB.recharges.find(req => req.id === rId);
+            if (!r) return;
+            r.status = 'approved';
+            r.updatedAt = new Date().toISOString();
+            saveDB();
+            renderAdminDashboard();
+            showToast('রিচার্জ অ্যাপ্রুভ করা হয়েছে', 'success');
+        };
+
+        window.adminRejectRecharge = function(rId) {
+            const r = DB.recharges.find(req => req.id === rId);
+            if (!r) return;
+            r.status = 'rejected';
+            r.updatedAt = new Date().toISOString();
+            const user = getUserById(r.userId);
+            if (user) user.points = (user.points || 0) + r.points;
+            saveDB();
+            renderAdminDashboard();
+            showToast('রিচার্জ রিজেক্ট করা হয়েছে এবং পয়েন্ট ফেরত দেওয়া হয়েছে', 'warning');
+        };
+
+        window.adminCompleteRecharge = function(rId) {
+            const r = DB.recharges.find(req => req.id === rId);
+            if (!r) return;
+            r.status = 'completed';
+            r.updatedAt = new Date().toISOString();
+            saveDB();
+            renderAdminDashboard();
+            showToast('রিচার্জ সম্পন্ন হয়েছে', 'success');
+        };
+
+        // ===== Admin Save Settings =====
+        function saveAdminRewardSettings() {
+            DB.settings.pointsPerAd = parseInt(document.getElementById('adminPointsPerAd').value) || 25;
+            DB.settings.pointsPerTaka = parseInt(document.getElementById('adminPointsPerTaka').value) || 100;
+            DB.settings.dailyLimit = parseInt(document.getElementById('adminDailyLimit').value) || 20;
+            DB.settings.minWithdraw = parseInt(document.getElementById('adminMinWithdraw').value) || 50;
+            DB.settings.rechargeThreshold = parseInt(document.getElementById('adminRechargeThreshold').value) || 20;
+            DB.settings.telegramLink = document.getElementById('adminTelegramLink').value.trim() || 'https://t.me/gopay_group';
+            saveDB();
+            showToast('রিওয়ার্ড সেটিংস সেভ করা হয়েছে!', 'success');
+            if (DB.currentUser) renderDashboard();
+            updateTelegramLinks();
+        }
+
+        function saveAdminAdSettings() {
+            // Direct Link 1
+            DB.settings.directLink1 = document.getElementById('adminDirectLink1').value.trim() ||
+                'https://www.effectivecpmnetwork.com/am7ey3fag?key=1ff74c0e16279595caef86d0a7be2b9c';
+            DB.settings.directLimit1 = parseInt(document.getElementById('adminDirectLimit1').value) || 5;
+
+            // Direct Link 2
+            DB.settings.directLink2 = document.getElementById('adminDirectLink2').value.trim() ||
+                'https://www.effectivecpmnetwork.com/am7ey3fag?key=ea4b47a66328a591301db029b5defa75';
+            DB.settings.directLimit2 = parseInt(document.getElementById('adminDirectLimit2').value) || 5;
+
+            // Direct Link 3
+            DB.settings.directLink3 = document.getElementById('adminDirectLink3').value.trim() ||
+                'https://www.effectivecpmnetwork.com/am7ey3fag?key=3rd_key_here';
+            DB.settings.directLimit3 = parseInt(document.getElementById('adminDirectLimit3').value) || 5;
+
+            // Direct Link 4
+            DB.settings.directLink4 = document.getElementById('adminDirectLink4').value.trim() ||
+                'https://www.effectivecpmnetwork.com/am7ey3fag?key=4th_key_here';
+            DB.settings.directLimit4 = parseInt(document.getElementById('adminDirectLimit4').value) || 5;
+
+            // Banner
+            DB.settings.bannerType = document.getElementById('adminBannerType').value;
+            DB.settings.bannerKey = document.getElementById('adminBannerKey').value.trim() ||
+                'ea4b47a66328a591301db029b5defa75';
+            DB.settings.bannerHtml = document.getElementById('adminBannerHtml').value.trim() || '';
+
+            // Social Ads
+            DB.settings.socialAdsEnabled = document.getElementById('adminSocialAdsEnabled').checked;
+            DB.settings.socialLink = document.getElementById('adminSocialLink').value.trim() ||
+                'https://www.facebook.com/gopay';
+            DB.settings.socialLabel = document.getElementById('adminSocialLabel').value.trim() || 'সোশ্যাল অ্যাড';
+
+            // Trader Ads
+            DB.settings.traderAdsEnabled = document.getElementById('adminTraderAdsEnabled').checked;
+            DB.settings.traderLink = document.getElementById('adminTraderLink').value.trim() || 'https://www.binance.com';
+            DB.settings.traderLabel = document.getElementById('adminTraderLabel').value.trim() || 'ট্রেডার অ্যাড';
+
+            saveDB();
+            showToast('এড সেটিংস সেভ করা হয়েছে!', 'success');
+            if (DB.currentUser) renderDashboard();
+            loadBannerAds();
+        }
+
+        function adminUpdateUsername() {
+            const newUsername = document.getElementById('adminNewUsername').value.trim();
+            if (!newUsername) { showToast('নতুন ইউজারনেম দিন!', 'error'); return; }
+            if (DB.admins.find(a => a.username === newUsername && a.id !== DB.currentAdmin.id)) {
+                showToast('এই ইউজারনেম ইতিমধ্যে নেওয়া!', 'error');
+                return;
+            }
+            const admin = DB.admins.find(a => a.id === DB.currentAdmin.id);
+            if (admin) {
+                admin.username = newUsername;
+                DB.currentAdmin.username = newUsername;
+                saveDB();
+                showToast('ইউজারনেম আপডেট করা হয়েছে!', 'success');
+                document.getElementById('adminNewUsername').value = '';
+                document.getElementById('adminNewUsername').placeholder = newUsername;
+            }
+        }
+
+        function adminLogoutAllDevices() {
+            DB.adminSession = null;
+            saveDB();
+            showToast('সব ডিভাইস থেকে লগআউট করা হয়েছে', 'info');
+        }
+
+        // ================================================================
+        //  ADMIN TAB SWITCH
+        // ================================================================
+        function switchAdminTab(tabId) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.admin-sidebar button').forEach(b => b.classList.remove('active'));
+            const target = document.getElementById('adminTab-' + tabId);
+            if (target) target.style.display = 'block';
+            const btn = document.querySelector(`.admin-sidebar button[data-admin-tab="${tabId}"]`);
+            if (btn) btn.classList.add('active');
+            if (tabId === 'users') renderAdminUserTable(DB.users);
+            if (tabId === 'withdrawals') renderAdminWithdrawTable();
+            if (tabId === 'recharges') renderAdminRechargeTable();
+            if (tabId === 'dashboard') renderAdminDashboard();
+            if (tabId === 'notice') loadNotice();
+            if (tabId === 'settings') {
+                refreshCurrentAdmin();
+                if (DB.currentAdmin) {
+                    document.getElementById('adminNewUsername').placeholder = DB.currentAdmin.username;
+                }
+            }
+            if (tabId === 'ads') {
+                document.getElementById('adminDirectLink1').value = DB.settings.directLink1 ||
+                    'https://www.effectivecpmnetwork.com/am7ey3fag?key=1ff74c0e16279595caef86d0a7be2b9c';
+                document.getElementById('adminDirectLimit1').value = DB.settings.directLimit1 || 5;
+                document.getElementById('adminDirectLink2').value = DB.settings.directLink2 ||
+                    'https://www.effectivecpmnetwork.com/am7ey3fag?key=ea4b47a66328a591301db029b5defa75';
+                document.getElementById('adminDirectLimit2').value = DB.settings.directLimit2 || 5;
+                document.getElementById('adminDirectLink3').value = DB.settings.directLink3 ||
+                    'https://www.effectivecpmnetwork.com/am7ey3fag?key=3rd_key_here';
+                document.getElementById('adminDirectLimit3').value = DB.settings.directLimit3 || 5;
+                document.getElementById('adminDirectLink4').value = DB.settings.directLink4 ||
+                    'https://www.effectivecpmnetwork.com/am7ey3fag?key=4th_key_here';
+                document.getElementById('adminDirectLimit4').value = DB.settings.directLimit4 || 5;
+                document.getElementById('adminBannerType').value = DB.settings.bannerType || 'adsterra';
+                document.getElementById('adminBannerKey').value = DB.settings.bannerKey ||
+                    'ea4b47a66328a591301db029b5defa75';
+                document.getElementById('adminBannerHtml').value = DB.settings.bannerHtml || '';
+                document.getElementById('adminSocialAdsEnabled').checked = DB.settings.socialAdsEnabled || false;
+                document.getElementById('adminSocialLink').value = DB.settings.socialLink ||
+                    'https://www.facebook.com/gopay';
+                document.getElementById('adminSocialLabel').value = DB.settings.socialLabel || 'সোশ্যাল অ্যাড';
+                document.getElementById('adminTraderAdsEnabled').checked = DB.settings.traderAdsEnabled || false;
+                document.getElementById('adminTraderLink').value = DB.settings.traderLink || 'https://www.binance.com';
+                document.getElementById('adminTraderLabel').value = DB.settings.traderLabel || 'ট্রেডার অ্যাড';
+            }
+        }
+
+        // ================================================================
+        //  HISTORY TAB
+        // ================================================================
+        function switchHistoryTab(tab) {
+            document.querySelectorAll('.hist-tab').forEach(b => {
+                b.className = 'btn btn-sm btn-outline hist-tab';
+                if (b.dataset.tab === tab) b.className = 'btn btn-sm btn-primary hist-tab active';
+            });
+            document.getElementById('earnHistory').style.display = tab === 'earn' ? 'block' : 'none';
+            document.getElementById('withdrawHistory').style.display = tab === 'withdraw' ? 'block' : 'none';
+            document.getElementById('rechargeHistory').style.display = tab === 'recharge' ? 'block' : 'none';
+        }
+
+        // ================================================================
+        //  INIT
+        // ================================================================
+        function init() {
+            // User session
+            if (DB.currentUser) {
+                const user = getUserById(DB.currentUser.id);
+                if (user && user.status !== 'blocked') {
+                    DB.currentUser = user;
+                    renderDashboard();
+                    showPage('dashboard');
+                } else {
+                    DB.currentUser = null;
+                    saveDB();
+                    showPage('auth');
+                }
+            } else {
+                showPage('auth');
+            }
+
+            // Always require the master-password gate and a fresh admin login after reload.
+            DB.currentAdmin = null;
+            DB.adminSession = null;
+            saveDB();
+
+            // ---- EVENT BINDINGS ----
+
+            // Auth tabs
+            document.getElementById('authTabLogin').addEventListener('click', () => {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+                document.getElementById('authTabLogin').className = 'btn btn-primary btn-sm';
+                document.getElementById('authTabRegister').className = 'btn btn-outline btn-sm';
+            });
+            document.getElementById('authTabRegister').addEventListener('click', () => {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+                document.getElementById('authTabRegister').className = 'btn btn-primary btn-sm';
+                document.getElementById('authTabLogin').className = 'btn btn-outline btn-sm';
+            });
+            document.getElementById('switchToRegister').addEventListener('click', (e) => { e.preventDefault();
+                document.getElementById('authTabRegister').click(); });
+            document.getElementById('switchToLogin').addEventListener('click', (e) => { e.preventDefault();
+                document.getElementById('authTabLogin').click(); });
+
+            // Login
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                const email = document.getElementById('loginEmail').value.trim();
+                const pass = document.getElementById('loginPassword').value;
+                loginUser(email, pass);
+            });
+            document.getElementById('loginPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter')
+                    document.getElementById('loginBtn').click(); });
+
+            // Register
+            document.getElementById('registerBtn').addEventListener('click', () => {
+                const name = document.getElementById('regName').value.trim();
+                const phone = document.getElementById('regPhone').value.trim();
+                const email = document.getElementById('regEmail').value.trim();
+                const pass = document.getElementById('regPassword').value;
+                const bkash = document.getElementById('regBkash').value.trim();
+                registerUser(name, phone, email, pass, bkash);
+            });
+
+            // Logout
+            document.getElementById('headerLogout').addEventListener('click', logoutUser);
+
+            // Ads
+            document.getElementById('watchAdDirect1').addEventListener('click', () => watchDirectLink(1));
+            document.getElementById('watchAdDirect2').addEventListener('click', () => watchDirectLink(2));
+            document.getElementById('watchAdDirect3').addEventListener('click', () => watchDirectLink(3));
+            document.getElementById('watchAdDirect4').addEventListener('click', () => watchDirectLink(4));
+            document.getElementById('watchSocialAd').addEventListener('click', watchSocialAd);
+            document.getElementById('watchTraderAd').addEventListener('click', watchTraderAd);
+
+            // Bonus
+            document.getElementById('claimBonusBtn').addEventListener('click', claimBonus);
+
+            // Withdraw
+            document.getElementById('dashWithdrawBtn').addEventListener('click', () => { showPage('withdraw');
+                renderDashboard(); });
+            document.getElementById('withdrawSubmitBtn').addEventListener('click', requestWithdraw);
+
+            // Recharge
+            document.getElementById('dashRechargeBtn').addEventListener('click', () => { showPage('recharge');
+                renderDashboard(); });
+            document.getElementById('rechargeSubmitBtn').addEventListener('click', requestRecharge);
+
+            // Game
+            document.getElementById('dashGameBtn').addEventListener('click', () => { showPage('game');
+                initGame(); });
+            document.querySelectorAll('.game-cell').forEach(cell => {
+                cell.addEventListener('click', () => {
+                    const idx = parseInt(cell.dataset.index);
+                    handleCellClick(idx);
+                });
+            });
+            document.getElementById('resetGameBtn').addEventListener('click', initGame);
+
+            // Modals
+            document.getElementById('closeWithdrawModal').addEventListener('click', () => { document.getElementById(
+                    'withdrawModal').classList.remove('show'); });
+            document.getElementById('cancelWithdrawModal').addEventListener('click', () => { document.getElementById(
+                    'withdrawModal').classList.remove('show'); });
+            document.getElementById('confirmWithdrawModal').addEventListener('click', confirmWithdraw);
+
+            document.getElementById('closeRechargeModal').addEventListener('click', () => { document.getElementById(
+                    'rechargeModal').classList.remove('show'); });
+            document.getElementById('cancelRechargeModal').addEventListener('click', () => { document.getElementById(
+                    'rechargeModal').classList.remove('show'); });
+            document.getElementById('confirmRechargeModal').addEventListener('click', confirmRecharge);
+
+            // History tabs
+            document.querySelectorAll('.hist-tab').forEach(btn => {
+                btn.addEventListener('click', () => { switchHistoryTab(btn.dataset.tab); });
+            });
+
+            // Bottom nav
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const target = item.dataset.nav;
+                    if (target === 'dashboard') { renderDashboard();
+                        showPage('dashboard'); } else if (target === 'wallet') { renderHistory();
+                        showPage('wallet');
+                        switchHistoryTab('earn'); } else if (target === 'withdraw') { renderDashboard();
+                        showPage('withdraw'); } else if (target === 'recharge') { renderDashboard();
+                        showPage('recharge'); } else if (target === 'game') { showPage('game');
+                        initGame(); }
+                });
+            });
+            document.getElementById('dashHistoryBtn').addEventListener('click', () => { renderHistory();
+                showPage('wallet');
+                switchHistoryTab('earn'); });
+
+            // Admin
+            document.getElementById('goToAdminLogin').addEventListener('click', openAdminGate);
+            document.getElementById('adminGateBtn').addEventListener('click', verifyAdminGate);
+            document.getElementById('adminGatePassword').addEventListener('keydown', e => { if (e.key === 'Enter') verifyAdminGate(); });
+            document.getElementById('backToUserFromGate').addEventListener('click', e => { e.preventDefault(); if (DB.currentUser) showPage('dashboard'); else showPage('auth'); });
+            document.getElementById('backToUserFromAdmin').addEventListener('click', (e) => {
+                e.preventDefault();
+                if (DB.currentUser) showPage('dashboard');
+                else showPage('auth');
+            });
+
+            document.getElementById('adminLoginBtn').addEventListener('click', () => {
+                const user = document.getElementById('adminLoginUser').value.trim();
+                const pass = document.getElementById('adminLoginPass').value;
+                adminLogin(user, pass);
+            });
+            document.getElementById('adminLoginPass').addEventListener('keydown', (e) => { if (e.key === 'Enter')
+                    document.getElementById('adminLoginBtn').click(); });
+
+            document.getElementById('adminLogoutBtn').addEventListener('click', adminLogout);
+
+            document.querySelectorAll('.admin-sidebar button').forEach(btn => {
+                btn.addEventListener('click', () => { switchAdminTab(btn.dataset.adminTab); });
+            });
+
+            document.getElementById('adminSearchBtn').addEventListener('click', () => {
+                const query = document.getElementById('adminUserSearch').value.trim().toLowerCase();
+                const filtered = DB.users.filter(u => u.name.toLowerCase().includes(query) || u.phone
+                    .includes(query) || (u.email && u.email.toLowerCase().includes(query)));
+                renderAdminUserTable(filtered);
+            });
+            document.getElementById('adminUserSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter')
+                    document.getElementById('adminSearchBtn').click(); });
+
+            // Admin save buttons
+            document.getElementById('adminSaveRewardSettings').addEventListener('click', saveAdminRewardSettings);
+            document.getElementById('adminSaveAdSettings').addEventListener('click', saveAdminAdSettings);
+            document.getElementById('adminUpdateUsername').addEventListener('click', adminUpdateUsername);
+
+            // Admin password
+            document.getElementById('adminUpdatePassword').addEventListener('click', adminUpdatePassword);
+            document.getElementById('adminNewPassConfirm').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') document.getElementById('adminUpdatePassword').click();
+            });
+            document.getElementById('adminNewPass').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') document.getElementById('adminNewPassConfirm').focus();
+            });
+            document.getElementById('adminOldPass').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') document.getElementById('adminNewPass').focus();
+            });
+
+            document.getElementById('adminLogoutAllDevices').addEventListener('click', adminLogoutAllDevices);
+            document.getElementById('adminSaveNoticeBtn').addEventListener('click', saveNotice);
+
+            const navAdminBtn = document.getElementById('navAdminBtn');
+            if (DB.currentAdmin) {
+                navAdminBtn.style.display = 'flex';
+                navAdminBtn.addEventListener('click', () => { renderAdminDashboard();
+                    showPage('admin-dashboard'); });
+            } else {
+                navAdminBtn.style.display = 'none';
+            }
+
+            document.getElementById('headerNotif').addEventListener('click', () => { showToast('কোনো নতুন নোটিফিকেশন নেই',
+                    'info'); });
+
+            if (DB.currentUser && DB.currentUser.status === 'blocked') {
+                showToast('আপনার অ্যাকাউন্ট ব্লক করা হয়েছে!', 'error');
+            }
+
+            if (DB.currentUser) renderDashboard();
+            updateTelegramLinks();
+            loadBannerAds();
+            loadNotice();
+
+            if (DB.currentAdmin) {
+                document.getElementById('navAdminBtn').style.display = 'flex';
+            }
+        }
+
+        // Run
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
